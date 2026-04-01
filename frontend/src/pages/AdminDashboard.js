@@ -13,6 +13,7 @@ import VoucherManagement from '../components/VoucherManagement';
 import AdminHelpDesk from './AdminHelpDesk';
 import TestimonialManagement from '../components/TestimonialManagement';
 import PartnerManagement from '../components/PartnerManagement';
+import ReferralManagement from '../components/ReferralManagement';
 import * as contentService from '../services/content';
 import * as adminService from '../services/admin';
 
@@ -710,6 +711,18 @@ const AdminDashboard = () => {
               💬 Testimonials
             </button>
           )}
+          {(currentUser?.canCreateSuperAdmins || currentUser?.role === 'admin') && (
+            <button
+              onClick={() => setActiveTab('referrals')}
+              style={{
+                ...styles.tab,
+                backgroundColor: activeTab === 'referrals' ? '#FFD700' : '#1a1a1a',
+                color: activeTab === 'referrals' ? '#000' : '#FFD700'
+              }}
+            >
+              💰 Referrals & Affiliates
+            </button>
+          )}
           {currentUser?.isSuperAdmin && (
             <button
               onClick={() => navigate('/admin/ai-qr')}
@@ -1000,10 +1013,10 @@ const AdminDashboard = () => {
                     <img 
                       src={`http://localhost:5000${currentUser.profilePhoto.startsWith('/') ? '' : '/'}${currentUser.profilePhoto.replace(/\\/g, '/')}`}
                       alt="Profile" 
-                      style={{ ...styles.profilePreview, opacity: uploading ? 0.5 : 1 }} 
+                      style={{ ...styles.profilePreview, opacity: uploading ? 0.5 : 1 }}
                     />
                   ) : (
-                    <div style={styles.profilePlaceholderIcon}>
+                    <div style={{ ...styles.profilePlaceholderIcon, opacity: uploading ? 0.5 : 1 }}>
                       {currentUser?.name?.charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -1376,6 +1389,11 @@ const AdminDashboard = () => {
           <PartnerManagement />
         )}
 
+        {/* Referrals & Affiliates Tab */}
+        {activeTab === 'referrals' && (currentUser?.canCreateSuperAdmins || currentUser?.role === 'admin') && (
+          <ReferralManagement />
+        )}
+
         {/* Admins Location Tab */}
         {activeTab === 'adminsLocation' && currentUser?.canCreateSuperAdmins && (
           <div style={styles.section}>
@@ -1614,13 +1632,220 @@ const AdminDashboard = () => {
 
                   <div style={styles.formGroup}>
                     <label style={styles.label}>Country</label>
-                    <input
-                      type="text"
-                      placeholder="Enter country"
+                    <select
                       value={newAdminForm.country}
                       onChange={(e) => setNewAdminForm({...newAdminForm, country: e.target.value})}
                       style={styles.input}
-                    />
+                    >
+                      <option value="">Select Country</option>
+                      <optgroup label="Africa">
+                        <option value="DZ">Algeria</option>
+                        <option value="AO">Angola</option>
+                        <option value="BJ">Benin</option>
+                        <option value="BW">Botswana</option>
+                        <option value="BF">Burkina Faso</option>
+                        <option value="BI">Burundi</option>
+                        <option value="CM">Cameroon</option>
+                        <option value="CV">Cape Verde</option>
+                        <option value="CF">Central African Republic</option>
+                        <option value="TD">Chad</option>
+                        <option value="KM">Comoros</option>
+                        <option value="CG">Congo</option>
+                        <option value="CD">Congo (DRC)</option>
+                        <option value="CI">Côte d'Ivoire</option>
+                        <option value="DJ">Djibouti</option>
+                        <option value="EG">Egypt</option>
+                        <option value="GQ">Equatorial Guinea</option>
+                        <option value="ER">Eritrea</option>
+                        <option value="ET">Ethiopia</option>
+                        <option value="GA">Gabon</option>
+                        <option value="GM">Gambia</option>
+                        <option value="GH">Ghana</option>
+                        <option value="GN">Guinea</option>
+                        <option value="GW">Guinea-Bissau</option>
+                        <option value="KE">Kenya</option>
+                        <option value="LS">Lesotho</option>
+                        <option value="LR">Liberia</option>
+                        <option value="LY">Libya</option>
+                        <option value="MG">Madagascar</option>
+                        <option value="MW">Malawi</option>
+                        <option value="ML">Mali</option>
+                        <option value="MR">Mauritania</option>
+                        <option value="MU">Mauritius</option>
+                        <option value="MA">Morocco</option>
+                        <option value="MZ">Mozambique</option>
+                        <option value="NA">Namibia</option>
+                        <option value="NE">Niger</option>
+                        <option value="NG">Nigeria</option>
+                        <option value="RW">Rwanda</option>
+                        <option value="ST">São Tomé and Príncipe</option>
+                        <option value="SN">Senegal</option>
+                        <option value="SC">Seychelles</option>
+                        <option value="SL">Sierra Leone</option>
+                        <option value="SO">Somalia</option>
+                        <option value="ZA">South Africa</option>
+                        <option value="SS">South Sudan</option>
+                        <option value="SD">Sudan</option>
+                        <option value="SZ">Eswatini</option>
+                        <option value="TZ">Tanzania</option>
+                        <option value="TG">Togo</option>
+                        <option value="TN">Tunisia</option>
+                        <option value="UG">Uganda</option>
+                        <option value="ZM">Zambia</option>
+                        <option value="ZW">Zimbabwe</option>
+                      </optgroup>
+                      <optgroup label="Americas">
+                        <option value="AG">Antigua and Barbuda</option>
+                        <option value="AR">Argentina</option>
+                        <option value="BS">Bahamas</option>
+                        <option value="BB">Barbados</option>
+                        <option value="BZ">Belize</option>
+                        <option value="BO">Bolivia</option>
+                        <option value="BR">Brazil</option>
+                        <option value="CA">Canada</option>
+                        <option value="CL">Chile</option>
+                        <option value="CO">Colombia</option>
+                        <option value="CR">Costa Rica</option>
+                        <option value="CU">Cuba</option>
+                        <option value="DM">Dominica</option>
+                        <option value="DO">Dominican Republic</option>
+                        <option value="EC">Ecuador</option>
+                        <option value="SV">El Salvador</option>
+                        <option value="GD">Grenada</option>
+                        <option value="GT">Guatemala</option>
+                        <option value="GY">Guyana</option>
+                        <option value="HT">Haiti</option>
+                        <option value="HN">Honduras</option>
+                        <option value="JM">Jamaica</option>
+                        <option value="MX">Mexico</option>
+                        <option value="NI">Nicaragua</option>
+                        <option value="PA">Panama</option>
+                        <option value="PY">Paraguay</option>
+                        <option value="PE">Peru</option>
+                        <option value="KN">Saint Kitts and Nevis</option>
+                        <option value="LC">Saint Lucia</option>
+                        <option value="VC">Saint Vincent and the Grenadines</option>
+                        <option value="SR">Suriname</option>
+                        <option value="TT">Trinidad and Tobago</option>
+                        <option value="US">United States</option>
+                        <option value="UY">Uruguay</option>
+                        <option value="VE">Venezuela</option>
+                      </optgroup>
+                      <optgroup label="Asia">
+                        <option value="AF">Afghanistan</option>
+                        <option value="AM">Armenia</option>
+                        <option value="AZ">Azerbaijan</option>
+                        <option value="BH">Bahrain</option>
+                        <option value="BD">Bangladesh</option>
+                        <option value="BT">Bhutan</option>
+                        <option value="BN">Brunei</option>
+                        <option value="KH">Cambodia</option>
+                        <option value="CN">China</option>
+                        <option value="GE">Georgia</option>
+                        <option value="IN">India</option>
+                        <option value="ID">Indonesia</option>
+                        <option value="IR">Iran</option>
+                        <option value="IQ">Iraq</option>
+                        <option value="IL">Israel</option>
+                        <option value="JP">Japan</option>
+                        <option value="JO">Jordan</option>
+                        <option value="KZ">Kazakhstan</option>
+                        <option value="KW">Kuwait</option>
+                        <option value="KG">Kyrgyzstan</option>
+                        <option value="LA">Laos</option>
+                        <option value="LB">Lebanon</option>
+                        <option value="MY">Malaysia</option>
+                        <option value="MV">Maldives</option>
+                        <option value="MN">Mongolia</option>
+                        <option value="MM">Myanmar</option>
+                        <option value="NP">Nepal</option>
+                        <option value="KP">North Korea</option>
+                        <option value="OM">Oman</option>
+                        <option value="PK">Pakistan</option>
+                        <option value="PS">Palestine</option>
+                        <option value="PH">Philippines</option>
+                        <option value="QA">Qatar</option>
+                        <option value="SA">Saudi Arabia</option>
+                        <option value="SG">Singapore</option>
+                        <option value="KR">South Korea</option>
+                        <option value="LK">Sri Lanka</option>
+                        <option value="SY">Syria</option>
+                        <option value="TW">Taiwan</option>
+                        <option value="TJ">Tajikistan</option>
+                        <option value="TH">Thailand</option>
+                        <option value="TL">Timor-Leste</option>
+                        <option value="TR">Turkey</option>
+                        <option value="TM">Turkmenistan</option>
+                        <option value="AE">United Arab Emirates</option>
+                        <option value="UZ">Uzbekistan</option>
+                        <option value="VN">Vietnam</option>
+                        <option value="YE">Yemen</option>
+                      </optgroup>
+                      <optgroup label="Europe">
+                        <option value="AL">Albania</option>
+                        <option value="AD">Andorra</option>
+                        <option value="AT">Austria</option>
+                        <option value="BY">Belarus</option>
+                        <option value="BE">Belgium</option>
+                        <option value="BA">Bosnia and Herzegovina</option>
+                        <option value="BG">Bulgaria</option>
+                        <option value="HR">Croatia</option>
+                        <option value="CY">Cyprus</option>
+                        <option value="CZ">Czech Republic</option>
+                        <option value="DK">Denmark</option>
+                        <option value="EE">Estonia</option>
+                        <option value="FI">Finland</option>
+                        <option value="FR">France</option>
+                        <option value="DE">Germany</option>
+                        <option value="GR">Greece</option>
+                        <option value="HU">Hungary</option>
+                        <option value="IS">Iceland</option>
+                        <option value="IE">Ireland</option>
+                        <option value="IT">Italy</option>
+                        <option value="XK">Kosovo</option>
+                        <option value="LV">Latvia</option>
+                        <option value="LI">Liechtenstein</option>
+                        <option value="LT">Lithuania</option>
+                        <option value="LU">Luxembourg</option>
+                        <option value="MT">Malta</option>
+                        <option value="MD">Moldova</option>
+                        <option value="MC">Monaco</option>
+                        <option value="ME">Montenegro</option>
+                        <option value="NL">Netherlands</option>
+                        <option value="MK">North Macedonia</option>
+                        <option value="NO">Norway</option>
+                        <option value="PL">Poland</option>
+                        <option value="PT">Portugal</option>
+                        <option value="RO">Romania</option>
+                        <option value="RU">Russia</option>
+                        <option value="SM">San Marino</option>
+                        <option value="RS">Serbia</option>
+                        <option value="SK">Slovakia</option>
+                        <option value="SI">Slovenia</option>
+                        <option value="ES">Spain</option>
+                        <option value="SE">Sweden</option>
+                        <option value="CH">Switzerland</option>
+                        <option value="UA">Ukraine</option>
+                        <option value="GB">United Kingdom</option>
+                        <option value="VA">Vatican City</option>
+                      </optgroup>
+                      <optgroup label="Oceania">
+                        <option value="AU">Australia</option>
+                        <option value="FJ">Fiji</option>
+                        <option value="KI">Kiribati</option>
+                        <option value="MH">Marshall Islands</option>
+                        <option value="FM">Micronesia</option>
+                        <option value="NR">Nauru</option>
+                        <option value="NZ">New Zealand</option>
+                        <option value="PW">Palau</option>
+                        <option value="PG">Papua New Guinea</option>
+                        <option value="WS">Samoa</option>
+                        <option value="SB">Solomon Islands</option>
+                        <option value="TO">Tonga</option>
+                        <option value="TV">Tuvalu</option>
+                        <option value="VU">Vanuatu</option>
+                      </optgroup>
+                    </select>
                   </div>
 
                   {currentUser?.canCreateSuperAdmins && (
@@ -1862,22 +2087,23 @@ const styles = {
     gap: '15px'
   },
   profilePreview: {
-    width: '100px',
-    height: '100px',
+    width: '120px',
+    height: '120px',
     borderRadius: '50%',
     objectFit: 'cover',
-    border: '3px solid #FFD700'
+    border: '3px solid #FFD700',
+    display: 'block'
   },
   profilePlaceholderIcon: {
-    width: '100px',
-    height: '100px',
+    width: '120px',
+    height: '120px',
     borderRadius: '50%',
     backgroundColor: '#FFD700',
     color: '#000',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    fontSize: '40px',
+    fontSize: '48px',
     fontWeight: 'bold'
   },
   uploadBtn: {

@@ -4,6 +4,7 @@
   "description": "Frontend for DevOps Educational Platform",
   "homepage": ".",
   "private": true,
+  "proxy": "http://localhost:5000",
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",

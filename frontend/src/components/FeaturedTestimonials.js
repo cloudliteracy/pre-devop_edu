@@ -43,7 +43,7 @@ const FeaturedTestimonials = ({ refreshKey = 0 }) => {
       <div style={styles.gridContainer}>
         {testimonials.map((row, rowIndex) => (
           <div key={rowIndex} style={styles.row}>
-            {row.map(testimonial => (
+            {row.filter(testimonial => testimonial.userId).map(testimonial => (
               <div key={testimonial._id} style={styles.card}>
                 <div style={styles.header}>
                   {(testimonial.profilePhoto || testimonial.userId.profilePhoto) ? (
