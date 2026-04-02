@@ -19,9 +19,6 @@ class MTNMoMoService {
     // Token management
     this.accessToken = null;
     this.tokenExpiry = null;
-    
-    // Validate required credentials
-    this.validateCredentials();
   }
 
   /**
@@ -128,6 +125,9 @@ class MTNMoMoService {
     const referenceId = this.generateReferenceId();
 
     try {
+      // Validate credentials before proceeding
+      this.validateCredentials();
+      
       // Validate input parameters
       this.validateRequestToPayParams(params);
 
@@ -216,6 +216,9 @@ class MTNMoMoService {
     const startTime = Date.now();
 
     try {
+      // Validate credentials before proceeding
+      this.validateCredentials();
+      
       // Ensure we have a valid access token
       const token = await this.createAccessToken();
 
@@ -295,6 +298,9 @@ class MTNMoMoService {
    */
   async getAccountBalance() {
     try {
+      // Validate credentials before proceeding
+      this.validateCredentials();
+      
       const token = await this.createAccessToken();
 
       this.log('Fetching account balance', 'INFO');

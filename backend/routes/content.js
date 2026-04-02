@@ -24,8 +24,15 @@ router.post(
   '/:moduleId/images',
   auth,
   contentUploadAuth,
-  contentController.uploadMiddleware.array('images', 10),
+  contentController.uploadMiddleware.array('images', 50),
   contentController.uploadImages
+);
+
+router.post(
+  '/replace-paths',
+  auth,
+  contentUploadAuth,
+  contentController.replaceMarkdownPaths
 );
 
 router.get('/:moduleId', auth, contentController.getModuleContent);

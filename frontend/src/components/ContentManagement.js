@@ -11,6 +11,8 @@ const ContentManagement = ({ user }) => {
   const [imageFiles, setImageFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [showQuizBuilder, setShowQuizBuilder] = useState(false);
+  const [pathMapping, setPathMapping] = useState(null);
+  const [markdownContent, setMarkdownContent] = useState('');
 
   useEffect(() => {
     loadModules();
@@ -64,13 +66,38 @@ const ContentManagement = ({ user }) => {
     try {
       setUploading(true);
       const result = await contentService.uploadImages(selectedModule, imageFiles);
-      alert(`${result.images.length} images uploaded successfully!`);
+      setPathMapping(result.pathMapping);
+      alert(`${result.images.length} images uploaded! Now paste your markdown below to auto-replace paths.`);
       setImageFiles([]);
     } catch (error) {
       alert(error.response?.data?.message || 'Error uploading images');
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleAutoReplace = async () => {
+    if (!markdownContent || !pathMapping) return;
+
+    try {
+      setUploading(true);
+      const result = await contentService.replaceMarkdownPaths(markdownContent, pathMapping);
+      if (result.replacementsMade) {
+        setMarkdownContent(result.updatedMarkdown);
+        alert('✅ Paths replaced! Copy the updated markdown below.');
+      } else {
+        alert('⚠️ No matching paths found. Check your image filenames.');
+      }
+    } catch (error) {
+      alert('Error replacing paths');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const copyToClipboard = (text) => {
+    navigator.clipboard.writeText(text);
+    alert('✅ Copied to clipboard!');
   };
 
   const canUpload = user?.isSuperAdmin || user?.canUploadContent;
@@ -144,24 +171,74 @@ const ContentManagement = ({ user }) => {
           </div>
 
           <div style={styles.uploadSection}>
-            <h3 style={styles.sectionTitle}>🖼️ Upload Images (for markdown)</h3>
+            <h3 style={styles.sectionTitle}>🖼️ Upload Images & Auto-Replace Paths</h3>
+            <p style={styles.helpText}>
+              💡 <strong>New Workflow:</strong><br/>
+              1️⃣ Select ALL images from your folder (Ctrl+Click or Shift+Click)<br/>
+              2️⃣ Upload them<br/>
+              3️⃣ Paste your original .md content below<br/>
+              4️⃣ Click "Auto-Replace Paths" - done! ✨
+            </p>
             <input
               type="file"
               accept="image/*"
               multiple
+              webkitdirectory=""
+              directory=""
               onChange={(e) => setImageFiles(Array.from(e.target.files))}
               style={styles.fileInput}
             />
             {imageFiles.length > 0 && (
-              <p style={styles.fileName}>{imageFiles.length} images selected</p>
+              <p style={styles.fileName}>📁 {imageFiles.length} images selected</p>
             )}
             <button
               onClick={handleImagesUpload}
               disabled={imageFiles.length === 0 || uploading}
               style={styles.uploadBtn}
             >
-              {uploading ? 'Uploading...' : 'Upload Images'}
+              {uploading ? 'Uploading...' : '⬆️ Upload Images'}
             </button>
+
+            {pathMapping && (
+              <div style={styles.replaceContainer}>
+                <h4 style={styles.replaceTitle}>✅ Images Uploaded! Now Auto-Replace Paths:</h4>
+                <p style={styles.replaceInstructions}>
+                  Paste your original markdown content below (with old paths like <code>./images/pic.jpg</code>)
+                </p>
+                <textarea
+                  value={markdownContent}
+                  onChange={(e) => setMarkdownContent(e.target.value)}
+                  placeholder="Paste your markdown content here...\n\nExample:\n![Module Overview](./images/module1-intro.jpg)\n![Diagram](./images/diagram.png)"
+                  style={styles.markdownTextarea}
+                />
+                <div style={styles.replaceActions}>
+                  <button
+                    onClick={handleAutoReplace}
+                    disabled={!markdownContent || uploading}
+                    style={styles.replaceBtn}
+                  >
+                    🔄 Auto-Replace Paths
+                  </button>
+                  {markdownContent && (
+                    <button
+                      onClick={() => copyToClipboard(markdownContent)}
+                      style={styles.copyBtn}
+                    >
+                      📋 Copy Updated Markdown
+                    </button>
+                  )}
+                </div>
+                <button
+                  onClick={() => {
+                    setPathMapping(null);
+                    setMarkdownContent('');
+                  }}
+                  style={styles.closeBtn}
+                >
+                  ✕ Close
+                </button>
+              </div>
+            )}
           </div>
 
           <div style={styles.uploadSection}>
@@ -264,6 +341,84 @@ const styles = {
     fontWeight: 'bold',
     cursor: 'pointer',
     fontSize: '1rem'
+  },
+  helpText: {
+    color: '#999',
+    fontSize: '0.9rem',
+    marginBottom: '15px',
+    padding: '10px',
+    background: '#0d0d0d',
+    borderRadius: '6px',
+    borderLeft: '3px solid #FFD700',
+    lineHeight: '1.6'
+  },
+  replaceContainer: {
+    marginTop: '25px',
+    padding: '20px',
+    background: '#0d0d0d',
+    borderRadius: '8px',
+    border: '2px solid #4CAF50'
+  },
+  replaceTitle: {
+    color: '#4CAF50',
+    marginBottom: '10px',
+    fontSize: '1.1rem'
+  },
+  replaceInstructions: {
+    color: '#999',
+    fontSize: '0.9rem',
+    marginBottom: '15px',
+    lineHeight: '1.5'
+  },
+  markdownTextarea: {
+    width: '100%',
+    minHeight: '300px',
+    padding: '15px',
+    background: '#000',
+    border: '2px solid #333',
+    borderRadius: '6px',
+    color: '#fff',
+    fontSize: '0.9rem',
+    fontFamily: 'monospace',
+    marginBottom: '15px',
+    resize: 'vertical'
+  },
+  replaceActions: {
+    display: 'flex',
+    gap: '10px',
+    marginBottom: '15px'
+  },
+  replaceBtn: {
+    background: '#4CAF50',
+    color: '#fff',
+    border: 'none',
+    padding: '12px 24px',
+    borderRadius: '6px',
+    fontWeight: 'bold',
+    cursor: 'pointer',
+    fontSize: '1rem',
+    flex: 1
+  },
+  copyBtn: {
+    background: '#FFD700',
+    color: '#000',
+    border: 'none',
+    padding: '12px 24px',
+    borderRadius: '6px',
+    fontWeight: 'bold',
+    cursor: 'pointer',
+    fontSize: '1rem',
+    flex: 1
+  },
+  closeBtn: {
+    background: '#666',
+    color: '#fff',
+    border: 'none',
+    padding: '10px',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    fontSize: '0.9rem',
+    width: '100%'
   }
 };
 

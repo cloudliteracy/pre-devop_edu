@@ -75,3 +75,11 @@ export const markMarkdownViewed = async (moduleId) => {
   });
   return response.data;
 };
+
+export const replaceMarkdownPaths = async (markdownContent, pathMapping) => {
+  const response = await axios.post(`${API_URL}/content/replace-paths`, 
+    { markdownContent, pathMapping },
+    { headers: getAuthHeader() }
+  );
+  return response.data;
+};

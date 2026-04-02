@@ -138,18 +138,63 @@ exports.uploadImages = async (req, res) => {
 
     const images = req.files.map(file => ({
       filename: file.filename,
+      originalName: file.originalname,
       path: `/uploads/module-images/${file.filename}`
     }));
 
     module.markdownImages = [...(module.markdownImages || []), ...images];
     await module.save();
 
+    // Generate path mapping for auto-replacement
+    const pathMapping = images.map(img => {
+      const possibleOldPaths = [
+        `./images/${img.originalName}`,
+        `./image/${img.originalName}`,
+        `images/${img.originalName}`,
+        `image/${img.originalName}`,
+        `./${img.originalName}`,
+        img.originalName
+      ];
+      return {
+        originalName: img.originalName,
+        newPath: img.path,
+        possibleOldPaths
+      };
+    });
+
     res.json({
       message: 'Images uploaded successfully',
-      images: images
+      images: images,
+      pathMapping: pathMapping
     });
   } catch (error) {
     res.status(500).json({ message: 'Failed to upload images', error: error.message });
+  }
+};
+
+// Auto-replace markdown paths
+exports.replaceMarkdownPaths = async (req, res) => {
+  try {
+    const { markdownContent, pathMapping } = req.body;
+
+    let updatedMarkdown = markdownContent;
+
+    // Replace all old paths with new server paths
+    pathMapping.forEach(mapping => {
+      mapping.possibleOldPaths.forEach(oldPath => {
+        // Match markdown image syntax: ![alt](path)
+        const regex = new RegExp(`!\\[([^\\]]*)\\]\\(${oldPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)`, 'g');
+        updatedMarkdown = updatedMarkdown.replace(regex, `![$1](${mapping.newPath})`);
+      });
+    });
+
+    res.json({
+      success: true,
+      updatedMarkdown,
+      replacementsMade: updatedMarkdown !== markdownContent
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to replace paths', error: error.message });
   }
 };
 
@@ -159,7 +204,7 @@ exports.getModuleContent = async (req, res) => {
     const { moduleId } = req.params;
     
     const module = await Module.findById(moduleId)
-      .select('title videoUrl markdownContent markdownImages');
+      .select('title videoUrl markdownContent markdownImages quiz');
     
     if (!module) {
       return res.status(404).json({ message: 'Module not found' });
