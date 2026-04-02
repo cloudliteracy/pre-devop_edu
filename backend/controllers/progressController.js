@@ -1,6 +1,9 @@
 const Progress = require('../models/Progress');
 const Module = require('../models/Module');
+const User = require('../models/User');
 const QRCode = require('qrcode');
+const { sendModuleCompletionEmail, sendQuizResultsEmail, sendAdminAlertEmail } = require('../services/emailService');
+const { getAdminEmails } = require('../utils/adminHelper');
 
 exports.trackProgress = async (req, res) => {
   try {
@@ -30,9 +33,22 @@ exports.trackProgress = async (req, res) => {
     const pdfProgress = totalPdfs > 0 ? (progress.pdfsDownloaded.length / totalPdfs) * 30 : 0;
     const quizProgress = progress.quizCompleted ? 30 : 0;
     
+    const oldCompletion = progress.completionPercentage;
     progress.completionPercentage = Math.round(videoProgress + pdfProgress + quizProgress);
 
     await progress.save();
+
+    // Send completion email if just reached 100%
+    if (oldCompletion < 100 && progress.completionPercentage === 100) {
+      const user = await User.findById(userId);
+      sendModuleCompletionEmail(
+        user.email,
+        user.name,
+        module.title,
+        progress.completionPercentage,
+        moduleId
+      ).catch(err => console.error('Failed to send module completion email:', err));
+    }
 
     res.json({ 
       success: true, 
@@ -103,9 +119,22 @@ exports.updateQuizProgress = async (req, res) => {
     const pdfProgress = totalPdfs > 0 ? (progress.pdfsDownloaded.length / totalPdfs) * 30 : 0;
     const quizProgress = 30;
     
+    const oldCompletion = progress.completionPercentage;
     progress.completionPercentage = Math.round(videoProgress + pdfProgress + quizProgress);
 
     await progress.save();
+
+    // Send completion email if just reached 100%
+    if (oldCompletion < 100 && progress.completionPercentage === 100) {
+      const user = await User.findById(userId);
+      sendModuleCompletionEmail(
+        user.email,
+        user.name,
+        module.title,
+        progress.completionPercentage,
+        moduleId
+      ).catch(err => console.error('Failed to send module completion email:', err));
+    }
 
     res.json({ 
       success: true, 
@@ -222,6 +251,37 @@ exports.submitQuiz = async (req, res) => {
 
     progress.lastAccessedAt = Date.now();
     await progress.save();
+
+    // Send quiz results email (non-blocking)
+    const user = await User.findById(userId);
+    sendQuizResultsEmail(
+      user.email,
+      user.name,
+      module.title,
+      score,
+      passed,
+      correctCount,
+      module.quiz.questions.length,
+      module.quiz.passingScore,
+      certificateId
+    ).catch(err => console.error('Failed to send quiz results email:', err));
+
+    // Send admin alert for passed quizzes (non-blocking)
+    if (passed) {
+      getAdminEmails().then(adminEmails => {
+        if (adminEmails.length > 0) {
+          sendAdminAlertEmail(adminEmails, 'quiz_completed', {
+            userName: user.name,
+            userEmail: user.email,
+            moduleName: module.title,
+            score: score,
+            passed: passed,
+            correctCount: correctCount,
+            totalQuestions: module.quiz.questions.length
+          }).catch(err => console.error('Failed to send admin alert:', err));
+        }
+      });
+    }
 
     // Check if next module unlocked
     const nextModule = await Module.findOne({ order: module.order + 1 });

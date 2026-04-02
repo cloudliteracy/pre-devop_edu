@@ -5,6 +5,8 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const axios = require('axios');
 const mtnMomoService = require('../services/mtnMomoService');
 const orangeMoneyService = require('../services/orangeMoneyService');
+const { sendPaymentConfirmationEmail, sendAdminAlertEmail } = require('../services/emailService');
+const { getAdminEmails } = require('../utils/adminHelper');
 
 const PAYPAL_API = process.env.PAYPAL_MODE === 'live' 
   ? 'https://api-m.paypal.com' 
@@ -118,6 +120,10 @@ exports.verifyStripePayment = async (req, res) => {
         payment.status = 'completed';
         await payment.save();
 
+        const user = await User.findById(userId);
+        let moduleName = 'Partner Package';
+        let paymentMethodDisplay = 'Stripe (Visa/Mastercard)';
+
         if (payment.isPartnerPurchase) {
           const crypto = require('crypto');
           const accessCode = 'PTR-' + crypto.randomBytes(4).toString('hex').toUpperCase();
@@ -134,9 +140,37 @@ exports.verifyStripePayment = async (req, res) => {
               isCsrUser: true 
             }
           });
+          moduleName = `${payment.partnerTier} Partner Package`;
         } else if (payment.moduleId) {
           await User.findByIdAndUpdate(userId, {
             $addToSet: { purchasedModules: payment.moduleId }
+          });
+          const module = await Module.findById(payment.moduleId);
+          if (module) moduleName = module.title;
+        }
+
+        // Send payment confirmation email (non-blocking)
+        if (!payment.isPartnerPurchase) {
+          sendPaymentConfirmationEmail(
+            user.email,
+            user.name,
+            moduleName,
+            payment.amount,
+            paymentMethodDisplay,
+            payment.moduleId
+          ).catch(err => console.error('Failed to send payment confirmation email:', err));
+
+          // Send admin alert (non-blocking)
+          getAdminEmails().then(adminEmails => {
+            if (adminEmails.length > 0) {
+              sendAdminAlertEmail(adminEmails, 'new_payment', {
+                userName: user.name,
+                userEmail: user.email,
+                moduleName: moduleName,
+                amount: payment.amount,
+                paymentMethod: paymentMethodDisplay
+              }).catch(err => console.error('Failed to send admin alert:', err));
+            }
           });
         }
 
@@ -176,6 +210,10 @@ exports.verifyPayPalPayment = async (req, res) => {
         payment.status = 'completed';
         await payment.save();
 
+        const user = await User.findById(userId);
+        let moduleName = 'Partner Package';
+        let paymentMethodDisplay = 'PayPal';
+
         if (payment.isPartnerPurchase) {
           const crypto = require('crypto');
           const accessCode = 'PTR-' + crypto.randomBytes(4).toString('hex').toUpperCase();
@@ -187,9 +225,37 @@ exports.verifyPayPalPayment = async (req, res) => {
               isCsrUser: true 
             }
           });
+          moduleName = `${payment.partnerTier} Partner Package`;
         } else if (payment.moduleId) {
           await User.findByIdAndUpdate(userId, {
             $addToSet: { purchasedModules: payment.moduleId }
+          });
+          const module = await Module.findById(payment.moduleId);
+          if (module) moduleName = module.title;
+        }
+
+        // Send payment confirmation email (non-blocking)
+        if (!payment.isPartnerPurchase) {
+          sendPaymentConfirmationEmail(
+            user.email,
+            user.name,
+            moduleName,
+            payment.amount,
+            paymentMethodDisplay,
+            payment.moduleId
+          ).catch(err => console.error('Failed to send payment confirmation email:', err));
+
+          // Send admin alert (non-blocking)
+          getAdminEmails().then(adminEmails => {
+            if (adminEmails.length > 0) {
+              sendAdminAlertEmail(adminEmails, 'new_payment', {
+                userName: user.name,
+                userEmail: user.email,
+                moduleName: moduleName,
+                amount: payment.amount,
+                paymentMethod: paymentMethodDisplay
+              }).catch(err => console.error('Failed to send admin alert:', err));
+            }
           });
         }
 

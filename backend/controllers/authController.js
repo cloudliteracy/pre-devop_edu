@@ -1,7 +1,8 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const { sendPasswordResetEmail } = require('../services/emailService');
+const { sendPasswordResetEmail, sendWelcomeEmail, sendAdminAlertEmail } = require('../services/emailService');
+const { getAdminEmails } = require('../utils/adminHelper');
 const geoip = require('geoip-lite');
 const AuditLog = require('../models/AuditLog');
 
@@ -55,6 +56,11 @@ exports.register = async (req, res) => {
       code.usedBy.push({ userId: user._id, usedAt: new Date() });
       await code.save();
 
+      // Send welcome email (non-blocking)
+      sendWelcomeEmail(user.email, user.name).catch(err => 
+        console.error('Failed to send welcome email:', err)
+      );
+
       const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
       return res.status(201).json({ 
@@ -74,6 +80,22 @@ exports.register = async (req, res) => {
 
     const user = new User(userData);
     await user.save();
+
+    // Send welcome email (non-blocking)
+    sendWelcomeEmail(user.email, user.name).catch(err => 
+      console.error('Failed to send welcome email:', err)
+    );
+
+    // Send admin alert (non-blocking)
+    getAdminEmails().then(adminEmails => {
+      if (adminEmails.length > 0) {
+        sendAdminAlertEmail(adminEmails, 'new_registration', {
+          userName: user.name,
+          userEmail: user.email,
+          country: user.country
+        }).catch(err => console.error('Failed to send admin alert:', err));
+      }
+    });
 
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
