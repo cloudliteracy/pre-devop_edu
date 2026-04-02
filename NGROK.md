@@ -332,7 +332,25 @@ Password: admin123
 
 ## Troubleshooting
 
-### Issue 1: "ngrok: command not found"
+### Issue 1: "Invalid Host header"
+**Symptoms:** User sees "Invalid Host header" error when accessing ngrok URL
+
+**Cause:** React dev server blocks requests from unknown hosts for security
+
+**Solution:**
+Already fixed in `package.json` start script:
+```json
+"start": "DANGEROUSLY_DISABLE_HOST_CHECK=true react-scripts start"
+```
+
+**If still seeing error:**
+1. Stop frontend (Ctrl+C)
+2. Restart: `npm start`
+3. Verify the start script in `package.json` includes `DANGEROUSLY_DISABLE_HOST_CHECK=true`
+
+---
+
+### Issue 2: "ngrok: command not found"
 **Solution:**
 - Verify installation: Check if ngrok is in PATH
 - Windows: Add ngrok folder to System PATH
@@ -340,7 +358,7 @@ Password: admin123
 
 ---
 
-### Issue 2: Login Fails / API Errors
+### Issue 3: Login Fails / API Errors
 **Symptoms:** User can see homepage but can't login
 
 **Solution:**
@@ -352,7 +370,7 @@ Password: admin123
 
 ---
 
-### Issue 3: ngrok URL Changes Every Time
+### Issue 4: ngrok URL Changes Every Time
 **Cause:** Free tier generates random URLs on each restart
 
 **Solutions:**
@@ -362,7 +380,7 @@ Password: admin123
 
 ---
 
-### Issue 4: "ERR_NGROK_3200" or Tunnel Limit
+### Issue 5: "ERR_NGROK_3200" or Tunnel Limit
 **Cause:** Free tier allows only 1 tunnel at a time
 
 **Solution:**
@@ -380,7 +398,7 @@ Password: admin123
 
 ---
 
-### Issue 5: CORS Errors
+### Issue 6: CORS Errors
 **Symptoms:** API calls blocked by browser
 
 **Solution:**
@@ -390,7 +408,7 @@ Password: admin123
 
 ---
 
-### Issue 6: Payment Webhooks Not Working
+### Issue 7: Payment Webhooks Not Working
 **Cause:** Payment providers (Stripe, PayPal) need to send callbacks to your server
 
 **Solution:**
@@ -401,7 +419,7 @@ Password: admin123
 
 ---
 
-### Issue 5: Slow Performance
+### Issue 8: Slow Performance
 **Cause:** Free ngrok servers may have latency
 
 **Solutions:**

@@ -15,7 +15,7 @@ const TestimonialManagement = () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
-      const { data } = await axios.get(`http://localhost:5000/api/testimonials/admin/all?status=${filter}`, {
+      const { data } = await axios.get(`/api/testimonials/admin/all?status=${filter}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setTestimonials(data.testimonials);
@@ -30,7 +30,7 @@ const TestimonialManagement = () => {
   const handleApprove = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.put(`http://localhost:5000/api/testimonials/admin/${id}/approve`, 
+      await axios.put(`/api/testimonials/admin/${id}/approve`, 
         { approve: true },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -46,7 +46,7 @@ const TestimonialManagement = () => {
 
     try {
       const token = localStorage.getItem('token');
-      await axios.put(`http://localhost:5000/api/testimonials/admin/${id}/approve`, 
+      await axios.put(`/api/testimonials/admin/${id}/approve`, 
         { approve: false },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -60,7 +60,7 @@ const TestimonialManagement = () => {
   const handleToggleFeatured = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.put(`http://localhost:5000/api/testimonials/admin/${id}/toggle-featured`, {},
+      await axios.put(`/api/testimonials/admin/${id}/toggle-featured`, {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
       fetchTestimonials();
@@ -74,7 +74,7 @@ const TestimonialManagement = () => {
 
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`http://localhost:5000/api/testimonials/admin/${id}`, {
+      await axios.delete(`/api/testimonials/admin/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert('Testimonial deleted successfully');
@@ -147,8 +147,8 @@ const TestimonialManagement = () => {
             <div key={testimonial._id} style={styles.card}>
               <div style={styles.cardHeader}>
                 <div style={styles.userInfo}>
-                  <div style={styles.userName}>{testimonial.userId.name}</div>
-                  <div style={styles.userEmail}>{testimonial.userId.email}</div>
+                  <div style={styles.userName}>{testimonial.userId?.name || 'Unknown User'}</div>
+                  <div style={styles.userEmail}>{testimonial.userId?.email || 'N/A'}</div>
                   <div style={styles.rating}>{renderStars(testimonial.rating)}</div>
                 </div>
                 <div style={styles.badges}>
@@ -172,7 +172,7 @@ const TestimonialManagement = () => {
                 </span>
                 {testimonial.approvedBy && (
                   <span style={styles.approver}>
-                    Approved by: {testimonial.approvedBy.name}
+                    Approved by: {testimonial.approvedBy?.name || 'Admin'}
                   </span>
                 )}
               </div>

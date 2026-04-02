@@ -765,28 +765,28 @@ const AdminDashboard = () => {
               </div>
               <div style={{...styles.statCard, gridColumn: 'span 2'}}>
                 <div style={styles.statIcon}>🌐</div>
-                <div style={styles.statValue}>{stats.visitors?.total || 0}</div>
+                <div style={styles.statValue}>{stats?.visitors?.total || 0}</div>
                 <div style={styles.statLabel}>Total Visitors</div>
                 <div style={styles.visitorBreakdown}>
                   <div style={styles.visitorStat}>
                     <span style={styles.visitorLabel}>Today:</span>
-                    <span style={styles.visitorValue}>{stats.visitors?.today || 0}</span>
+                    <span style={styles.visitorValue}>{stats?.visitors?.today || 0}</span>
                   </div>
                   <div style={styles.visitorStat}>
                     <span style={styles.visitorLabel}>Super Admins:</span>
-                    <span style={styles.visitorValue}>{stats.visitors?.breakdown?.super_admin || 0}</span>
+                    <span style={styles.visitorValue}>{stats?.visitors?.breakdown?.super_admin || 0}</span>
                   </div>
                   <div style={styles.visitorStat}>
                     <span style={styles.visitorLabel}>Admins:</span>
-                    <span style={styles.visitorValue}>{stats.visitors?.breakdown?.admin || 0}</span>
+                    <span style={styles.visitorValue}>{stats?.visitors?.breakdown?.admin || 0}</span>
                   </div>
                   <div style={styles.visitorStat}>
                     <span style={styles.visitorLabel}>Learners:</span>
-                    <span style={styles.visitorValue}>{stats.visitors?.breakdown?.learner || 0}</span>
+                    <span style={styles.visitorValue}>{stats?.visitors?.breakdown?.learner || 0}</span>
                   </div>
                   <div style={styles.visitorStat}>
                     <span style={styles.visitorLabel}>Guests:</span>
-                    <span style={styles.visitorValue}>{stats.visitors?.breakdown?.guest || 0}</span>
+                    <span style={styles.visitorValue}>{stats?.visitors?.breakdown?.guest || 0}</span>
                   </div>
                 </div>
               </div>
@@ -798,7 +798,7 @@ const AdminDashboard = () => {
               
               <h3 style={styles.subsectionTitle}>Recent Registrations</h3>
               <div style={styles.activityList}>
-                {activity?.recentUsers.map((user) => (
+                {activity?.recentUsers?.map((user) => (
                   <div key={user._id} style={styles.activityItem}>
                     <span style={styles.activityIcon}>👤</span>
                     <div style={styles.activityContent}>
@@ -814,7 +814,7 @@ const AdminDashboard = () => {
 
               <h3 style={styles.subsectionTitle}>Recent Purchases</h3>
               <div style={styles.activityList}>
-                {activity?.recentPayments.slice(0, 5).map((payment) => (
+                {activity?.recentPayments?.slice(0, 5).map((payment) => (
                   <div key={payment._id} style={styles.activityItem}>
                     <span style={styles.activityIcon}>💳</span>
                     <div style={styles.activityContent}>
