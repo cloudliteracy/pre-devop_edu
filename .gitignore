@@ -47,3 +47,4 @@ Thumbs.db
 
 # Git management scripts
 git_manager.sh
+backend/.env
