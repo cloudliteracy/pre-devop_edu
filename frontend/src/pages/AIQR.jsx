@@ -10,13 +10,35 @@ const AIQR = () => {
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' or 'knowledge'
   const [uploading, setUploading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [autoRead, setAutoRead] = useState(false);
+  const [voiceSettings, setVoiceSettings] = useState({
+    rate: 1.0,
+    pitch: 1.0,
+    language: 'en-US'
+  });
+  const [showVoiceSettings, setShowVoiceSettings] = useState(false);
+  const [currentSpeakingIndex, setCurrentSpeakingIndex] = useState(null);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const synthRef = useRef(window.speechSynthesis);
 
   useEffect(() => {
     loadConversation();
     loadDocuments();
     loadStats();
+    initializeSpeechRecognition();
+    
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+      if (synthRef.current) {
+        synthRef.current.cancel();
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -25,6 +47,99 @@ const AIQR = () => {
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const initializeSpeechRecognition = () => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.lang = voiceSettings.language;
+
+      recognitionRef.current.onstart = () => {
+        setIsListening(true);
+        console.log('Voice recognition started');
+      };
+
+      recognitionRef.current.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        setInputMessage(transcript);
+        console.log('Transcript:', transcript);
+      };
+
+      recognitionRef.current.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        setIsListening(false);
+        if (event.error === 'not-allowed') {
+          alert('Microphone access denied. Please allow microphone access in your browser settings.');
+        }
+      };
+
+      recognitionRef.current.onend = () => {
+        setIsListening(false);
+        console.log('Voice recognition ended');
+      };
+    } else {
+      console.warn('Speech recognition not supported in this browser');
+    }
+  };
+
+  const toggleVoiceInput = () => {
+    if (!recognitionRef.current) {
+      alert('Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.');
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current.stop();
+    } else {
+      recognitionRef.current.lang = voiceSettings.language;
+      recognitionRef.current.start();
+    }
+  };
+
+  const speakText = (text, messageIndex = null) => {
+    if (!synthRef.current) {
+      alert('Text-to-speech is not supported in your browser.');
+      return;
+    }
+
+    // Stop any ongoing speech
+    synthRef.current.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = voiceSettings.rate;
+    utterance.pitch = voiceSettings.pitch;
+    utterance.lang = voiceSettings.language;
+
+    utterance.onstart = () => {
+      setIsSpeaking(true);
+      if (messageIndex !== null) {
+        setCurrentSpeakingIndex(messageIndex);
+      }
+    };
+
+    utterance.onend = () => {
+      setIsSpeaking(false);
+      setCurrentSpeakingIndex(null);
+    };
+
+    utterance.onerror = (event) => {
+      console.error('Speech synthesis error:', event);
+      setIsSpeaking(false);
+      setCurrentSpeakingIndex(null);
+    };
+
+    synthRef.current.speak(utterance);
+  };
+
+  const stopSpeaking = () => {
+    if (synthRef.current) {
+      synthRef.current.cancel();
+      setIsSpeaking(false);
+      setCurrentSpeakingIndex(null);
+    }
   };
 
   const loadConversation = async () => {
@@ -184,6 +299,13 @@ const AIQR = () => {
       });
     } finally {
       setIsTyping(false);
+      
+      // Auto-read AI response if enabled
+      if (autoRead && messages[aiMessageIndex]?.content) {
+        setTimeout(() => {
+          speakText(messages[aiMessageIndex].content, aiMessageIndex);
+        }, 500);
+      }
     }
   };
 
@@ -350,27 +472,111 @@ const AIQR = () => {
           <h1 style={styles.title}>🤖 AI QR - Platform Assistant</h1>
           <p style={styles.subtitle}>Ask questions about CloudLiteracy infrastructure and operations</p>
         </div>
-        <div style={styles.tabButtons}>
-          <button
-            onClick={() => setActiveTab('chat')}
-            style={{
-              ...styles.tabButton,
-              ...(activeTab === 'chat' ? styles.tabButtonActive : {})
-            }}
-          >
-            💬 Chat
-          </button>
-          <button
-            onClick={() => setActiveTab('knowledge')}
-            style={{
-              ...styles.tabButton,
-              ...(activeTab === 'knowledge' ? styles.tabButtonActive : {})
-            }}
-          >
-            📚 Knowledge Base
-          </button>
+        <div style={styles.headerRight}>
+          <div style={styles.voiceControls}>
+            <button
+              onClick={() => setAutoRead(!autoRead)}
+              style={{
+                ...styles.voiceButton,
+                backgroundColor: autoRead ? '#4CAF50' : '#333'
+              }}
+              title={autoRead ? 'Auto-read enabled' : 'Auto-read disabled'}
+            >
+              {autoRead ? '🔊' : '🔇'} Auto-read
+            </button>
+            <button
+              onClick={() => setShowVoiceSettings(!showVoiceSettings)}
+              style={styles.voiceButton}
+              title="Voice settings"
+            >
+              ⚙️
+            </button>
+          </div>
+          <div style={styles.tabButtons}>
+            <button
+              onClick={() => setActiveTab('chat')}
+              style={{
+                ...styles.tabButton,
+                ...(activeTab === 'chat' ? styles.tabButtonActive : {})
+              }}
+            >
+              💬 Chat
+            </button>
+            <button
+              onClick={() => setActiveTab('knowledge')}
+              style={{
+                ...styles.tabButton,
+                ...(activeTab === 'knowledge' ? styles.tabButtonActive : {})
+              }}
+            >
+              📚 Knowledge Base
+            </button>
+          </div>
         </div>
       </div>
+
+      {showVoiceSettings && (
+        <div style={styles.voiceSettingsPanel}>
+          <h3 style={styles.voiceSettingsTitle}>Voice Settings</h3>
+          <div style={styles.settingRow}>
+            <label style={styles.settingLabel}>Speed: {voiceSettings.rate.toFixed(1)}x</label>
+            <input
+              type="range"
+              min="0.5"
+              max="2.0"
+              step="0.1"
+              value={voiceSettings.rate}
+              onChange={(e) => setVoiceSettings({ ...voiceSettings, rate: parseFloat(e.target.value) })}
+              style={styles.slider}
+            />
+          </div>
+          <div style={styles.settingRow}>
+            <label style={styles.settingLabel}>Pitch: {voiceSettings.pitch.toFixed(1)}</label>
+            <input
+              type="range"
+              min="0.5"
+              max="2.0"
+              step="0.1"
+              value={voiceSettings.pitch}
+              onChange={(e) => setVoiceSettings({ ...voiceSettings, pitch: parseFloat(e.target.value) })}
+              style={styles.slider}
+            />
+          </div>
+          <div style={styles.settingRow}>
+            <label style={styles.settingLabel}>Language</label>
+            <select
+              value={voiceSettings.language}
+              onChange={(e) => {
+                setVoiceSettings({ ...voiceSettings, language: e.target.value });
+                if (recognitionRef.current) {
+                  recognitionRef.current.lang = e.target.value;
+                }
+              }}
+              style={styles.select}
+            >
+              <option value="en-US">English (United States)</option>
+              <option value="en-GB">English (United Kingdom)</option>
+              <option value="es-ES">Español (Spanish)</option>
+              <option value="fr-FR">Français (French)</option>
+              <option value="de-DE">Deutsch (German)</option>
+              <option value="it-IT">Italiano (Italian)</option>
+              <option value="pt-BR">Português (Portuguese - Brazil)</option>
+              <option value="zh-CN">中文 (Chinese - Mandarin)</option>
+              <option value="ja-JP">日本語 (Japanese)</option>
+              <option value="ko-KR">한국어 (Korean)</option>
+              <option value="ar-SA">العربية (Arabic)</option>
+              <option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="ru-RU">Русский (Russian)</option>
+            </select>
+          </div>
+          <button
+            onClick={() => speakText('This is a test of the voice settings.')}
+            style={styles.testVoiceButton}
+          >
+            🔊 Test Voice
+          </button>
+        </div>
+      )}
 
       {activeTab === 'chat' ? (
         <div style={styles.chatContainer}>
@@ -414,6 +620,26 @@ const AIQR = () => {
                     ...(msg.isError ? styles.errorMessage : {})
                   }}
                 >
+                  <div style={styles.messageHeader}>
+                    {msg.role === 'assistant' && (
+                      <button
+                        onClick={() => {
+                          if (currentSpeakingIndex === index) {
+                            stopSpeaking();
+                          } else {
+                            speakText(msg.content, index);
+                          }
+                        }}
+                        style={{
+                          ...styles.speakButton,
+                          backgroundColor: currentSpeakingIndex === index ? '#ff4444' : '#FFD700'
+                        }}
+                        title={currentSpeakingIndex === index ? 'Stop speaking' : 'Read aloud'}
+                      >
+                        {currentSpeakingIndex === index ? '⏹️' : '🔊'}
+                      </button>
+                    )}
+                  </div>
                   <div style={styles.messageContent}>
                     {msg.content}
                     {msg.isStreaming && <span style={styles.streamingCursor}></span>}
@@ -448,13 +674,32 @@ const AIQR = () => {
           </div>
 
           <div style={styles.inputContainer}>
+            <button
+              onClick={toggleVoiceInput}
+              disabled={isTyping}
+              style={{
+                ...styles.voiceInputButton,
+                backgroundColor: isListening ? '#ff4444' : '#FFD700',
+                opacity: isTyping ? 0.5 : 1
+              }}
+              title={isListening ? 'Stop listening' : 'Voice input'}
+            >
+              {isListening ? (
+                <span style={styles.listeningAnimation}>🎤</span>
+              ) : (
+                '🎤'
+              )}
+            </button>
             <input
               type="text"
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-              placeholder="Ask about platform features, infrastructure, operations..."
-              style={styles.input}
+              placeholder={isListening ? 'Listening...' : 'Ask about platform features, infrastructure, operations...'}
+              style={{
+                ...styles.input,
+                borderColor: isListening ? '#FFD700' : '#333'
+              }}
               disabled={isTyping}
             />
             <button
@@ -611,9 +856,82 @@ const styles = {
     marginBottom: '20px',
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexWrap: 'wrap',
     gap: '20px'
+  },
+  headerRight: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '10px',
+    alignItems: 'flex-end'
+  },
+  voiceControls: {
+    display: 'flex',
+    gap: '10px'
+  },
+  voiceButton: {
+    padding: '8px 16px',
+    backgroundColor: '#333',
+    color: '#FFD700',
+    border: '1px solid #FFD700',
+    borderRadius: '8px',
+    fontSize: '14px',
+    cursor: 'pointer',
+    transition: 'all 0.3s'
+  },
+  voiceSettingsPanel: {
+    backgroundColor: '#1a1a1a',
+    border: '1px solid #333',
+    borderRadius: '15px',
+    padding: '20px',
+    marginBottom: '20px',
+    maxWidth: '650px',
+    margin: '0 auto 20px auto'
+  },
+  voiceSettingsTitle: {
+    color: '#FFD700',
+    fontSize: '18px',
+    marginBottom: '15px'
+  },
+  settingRow: {
+    marginBottom: '15px'
+  },
+  settingLabel: {
+    color: '#FFD700',
+    fontSize: '14px',
+    display: 'block',
+    marginBottom: '8px'
+  },
+  slider: {
+    width: '100%',
+    height: '6px',
+    borderRadius: '3px',
+    background: '#333',
+    outline: 'none',
+    cursor: 'pointer'
+  },
+  select: {
+    width: '100%',
+    padding: '10px',
+    backgroundColor: '#0d0d0d',
+    color: '#fff',
+    border: '1px solid #333',
+    borderRadius: '8px',
+    fontSize: '14px',
+    cursor: 'pointer'
+  },
+  testVoiceButton: {
+    width: '100%',
+    padding: '12px',
+    backgroundColor: '#4CAF50',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '8px',
+    fontSize: '16px',
+    fontWeight: 'bold',
+    cursor: 'pointer',
+    marginTop: '10px'
   },
   title: {
     color: '#FFD700',
@@ -648,10 +966,10 @@ const styles = {
     backgroundColor: '#1a1a1a',
     border: '1px solid #333',
     borderRadius: '15px',
-    height: 'calc(100vh - 180px)',
+    height: 'calc(100vh - 100px)',
     display: 'flex',
     flexDirection: 'column',
-    maxWidth: '750px',
+    maxWidth: '650px',
     margin: '0 auto',
     width: '100%'
   },
@@ -724,7 +1042,23 @@ const styles = {
     maxWidth: '70%',
     padding: '12px 16px',
     borderRadius: '12px',
-    wordWrap: 'break-word'
+    wordWrap: 'break-word',
+    position: 'relative'
+  },
+  messageHeader: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    marginBottom: '5px'
+  },
+  speakButton: {
+    padding: '4px 8px',
+    backgroundColor: '#FFD700',
+    color: '#000',
+    border: 'none',
+    borderRadius: '6px',
+    fontSize: '14px',
+    cursor: 'pointer',
+    transition: 'all 0.3s'
   },
   userMessage: {
     backgroundColor: '#FFD700',
@@ -783,7 +1117,25 @@ const styles = {
     padding: '15px 20px',
     borderTop: '1px solid #333',
     display: 'flex',
-    gap: '10px'
+    gap: '10px',
+    alignItems: 'center'
+  },
+  voiceInputButton: {
+    width: '50px',
+    height: '50px',
+    backgroundColor: '#FFD700',
+    color: '#000',
+    border: 'none',
+    borderRadius: '8px',
+    fontSize: '24px',
+    cursor: 'pointer',
+    transition: 'all 0.3s',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  listeningAnimation: {
+    animation: 'pulse 1s infinite'
   },
   input: {
     flex: 1,
@@ -810,7 +1162,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '20px',
-    maxWidth: '750px',
+    maxWidth: '650px',
     margin: '0 auto',
     width: '100%'
   },
@@ -975,8 +1327,8 @@ const styles = {
 const styleSheet = document.styleSheets[0];
 styleSheet.insertRule(`
   @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.1); }
   }
 `, styleSheet.cssRules.length);
 

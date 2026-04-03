@@ -52,6 +52,16 @@ A full-stack educational platform for pre-DevOps learning with payment integrati
 - Learner redemption interface with instructions
 - Support for 6 AWS certification exams
 
+### AI QR Assistant (Super Admin Only)
+- Multi-provider AI support (Groq, OpenAI, Grok)
+- Real-time streaming responses with word-by-word display
+- Complete codebase knowledge (auto-indexed project files)
+- PDF document upload for custom knowledge base
+- Platform-specific Q&A (features, infrastructure, operations)
+- Conversation history with persistent storage
+- Out-of-scope detection for non-platform questions
+- FREE Groq AI integration with fast inference
+
 ### Additional Pages
 - About Us page with mission and vision
 - Contact Us page with form submission
@@ -66,9 +76,11 @@ A full-stack educational platform for pre-DevOps learning with payment integrati
 - Socket.io (real-time features)
 - Nodemailer (email service)
 - Stripe, PayPal, MTN MoMo, Orange Money APIs
+- Groq AI / OpenAI / Grok AI (AI QR Assistant)
 
 **Frontend:**
-- React
+- React 18
+- Vite (build tool)
 - React Router
 - Axios
 - Socket.io-client
@@ -160,8 +172,23 @@ VOUCHER_ENCRYPTION_KEY=your_64_character_hex_string_here
 # Admin Creation Security (Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
 ADMIN_MASTER_KEY=your_64_character_hex_string_here
 
+# AI Provider (optional - choose: groq, openai, or grok)
+AI_PROVIDER=groq
+
+# Groq AI - FREE with fast inference (recommended)
+GROQ_API_KEY=your_groq_api_key_from_console.groq.com
+GROQ_MODEL=llama-3.3-70b-versatile
+
+# OpenAI (alternative)
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=gpt-4o-mini
+
+# Grok AI (alternative - requires X.AI credits)
+GROK_API_KEY=your_grok_api_key
+GROK_MODEL=grok-beta
+
 # Frontend URL
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:5173
 ```
 
 8. Seed the database with initial modules:
@@ -206,10 +233,12 @@ npm install
 
 3. Start the development server:
 ```bash
-npm start
+npm run dev
 ```
 
-Frontend runs on: http://localhost:3000
+Frontend runs on: http://localhost:5173
+
+**Note:** Frontend now uses Vite instead of Create React App for faster builds and better performance.
 
 ## API Endpoints
 
@@ -253,6 +282,18 @@ Frontend runs on: http://localhost:3000
 - POST `/api/admin/create-admin` - Create new admin (super admin only)
 - GET `/api/admin/admins` - Get all admins (super admin only)
 - PUT `/api/admin/admins/:id/toggle-suspension` - Suspend/reinstate admin (super admin only)
+
+### AI QR Assistant (super admin only)
+- POST `/api/ai-qr/chat/send-stream` - Send message with streaming response
+- POST `/api/ai-qr/chat/send` - Send message (non-streaming)
+- GET `/api/ai-qr/chat/conversation` - Get conversation history
+- DELETE `/api/ai-qr/chat/conversation` - Clear conversation
+- POST `/api/ai-qr/documents/upload` - Upload PDF to knowledge base
+- GET `/api/ai-qr/documents` - Get all documents
+- GET `/api/ai-qr/documents/:id/download` - Download document
+- DELETE `/api/ai-qr/documents/:id` - Delete document
+- POST `/api/ai-qr/knowledge/refresh` - Refresh knowledge base
+- GET `/api/ai-qr/knowledge/stats` - Get knowledge base statistics
 
 ### AWS Exam Vouchers
 **Super Admin Only:**
@@ -311,12 +352,14 @@ cloudliteracy_edu/
 5. ✅ Seed initial module data
 6. ✅ Create super admin account: `node backend/updateSuperAdmin.js`
 7. ✅ Start backend: `npm run dev` (in backend folder)
-8. ✅ Start frontend: `npm start` (in frontend folder)
+8. ✅ Start frontend: `npm run dev` (in frontend folder)
+9. ✅ Access app at: http://localhost:5173
 
 ### Primary Super Admin Access
 - Email: `admin@cloudliteracy.com`
 - Password: `***`
-- Access admin dashboard at: http://localhost:3000/admin
+- Access admin dashboard at: http://localhost:5173/admin
+- Access AI QR Assistant at: http://localhost:5173/ai-qr
 
 ### Admin Management Features
 - **Create Admins**: Super admin can create new admins from Admin Management tab

@@ -44,19 +44,25 @@ exports.sendMessageStream = async (req, res) => {
     // Get conversation history
     const recentHistory = conversation.messages.slice(-10);
 
+    // Send start event
+    res.write(`data: ${JSON.stringify({ type: 'start' })}\n\n`);
+
     let fullResponse = '';
 
     // Stream AI response
     await aiQRService.generateStreamingResponse(message, recentHistory, (chunk) => {
       fullResponse += chunk;
-      res.write(`data: ${JSON.stringify({ chunk, done: false })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: 'chunk', content: chunk })}\n\n`);
     });
 
     // Add AI response to conversation
+    const isOutOfScope = fullResponse.includes("Sorry buddy! I can't answer that question right now! It's out of my scope.");
+    
     conversation.messages.push({
       role: 'assistant',
       content: fullResponse,
       timestamp: new Date(),
+      isOutOfScope,
       deliveryStatus: 'delivered'
     });
 
@@ -64,12 +70,17 @@ exports.sendMessageStream = async (req, res) => {
     await conversation.save();
 
     // Send completion
-    res.write(`data: ${JSON.stringify({ chunk: '', done: true })}\n\n`);
+    res.write(`data: ${JSON.stringify({ 
+      type: 'done', 
+      message: fullResponse,
+      isOutOfScope,
+      timestamp: new Date().toISOString()
+    })}\n\n`);
     res.end();
 
   } catch (error) {
     console.error('[STREAMING] Error:', error.message);
-    res.write(`data: ${JSON.stringify({ error: error.message, done: true })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: 'error', message: error.message })}\n\n`);
     res.end();
   }
 };
