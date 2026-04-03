@@ -451,7 +451,7 @@ node updateSuperAdmin.js
 
 **Super Admin Credentials:**
 - Email: `admin@cloudliteracy.com`
-- Password: `admin123`
+- Password: `***`
 
 8. **Start Backend Server:**
 ```bash
@@ -557,7 +557,7 @@ webpack compiled with 0 warnings
 ### 2. Test Login (Super Admin)
 - Click "Login" button
 - Email: `admin@cloudliteracy.com`
-- Password: `admin123`
+- Password: `***`
 - Drag "cloudliteracy" to the captcha box
 - Click "Login"
 - You should be redirected to Admin Dashboard
@@ -652,7 +652,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 |---------|-----|-------------|
 | **Frontend** | http://localhost:3000 | - |
 | **Backend API** | http://localhost:5000 | - |
-| **Super Admin** | http://localhost:3000/admin | admin@cloudliteracy.com / admin123 |
+| **Super Admin** | http://localhost:3000/admin | admin@cloudliteracy.com / *** |
 | **MongoDB Atlas** | https://cloud.mongodb.com | Your account |
 | **Stripe Dashboard** | https://dashboard.stripe.com | Your account |
 

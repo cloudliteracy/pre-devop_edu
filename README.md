@@ -157,6 +157,9 @@ EMAIL_FROM=CloudLiteracy <your_email@gmail.com>
 # Voucher Encryption (Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
 VOUCHER_ENCRYPTION_KEY=your_64_character_hex_string_here
 
+# Admin Creation Security (Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+ADMIN_MASTER_KEY=your_64_character_hex_string_here
+
 # Frontend URL
 FRONTEND_URL=http://localhost:3000
 ```
@@ -170,6 +173,17 @@ node seedModules.js
 ```bash
 node updateSuperAdmin.js
 ```
+
+**Two-Layer Security System:**
+- **Layer 1:** Script prompts for master key (from `.env` file)
+- **Layer 2:** Script prompts for admin password (if admin exists)
+- Script uses `require('dotenv').config()` to load `.env`
+- Reads master key via `process.env.ADMIN_MASTER_KEY`
+- Compares your input with `.env` value before proceeding
+- Prevents unauthorized admin creation even with codebase access
+
+**First-time setup:** Only requires master key (no admin exists yet)  
+**Subsequent runs:** Requires both master key AND admin password
 
 10. Start the server:
 ```bash
@@ -299,9 +313,9 @@ cloudliteracy_edu/
 7. ✅ Start backend: `npm run dev` (in backend folder)
 8. ✅ Start frontend: `npm start` (in frontend folder)
 
-### Super Admin Access
+### Primary Super Admin Access
 - Email: `admin@cloudliteracy.com`
-- Password: `admin123`
+- Password: `***`
 - Access admin dashboard at: http://localhost:3000/admin
 
 ### Admin Management Features
@@ -310,6 +324,8 @@ cloudliteracy_edu/
 - **Force Password Change**: New admins must change password on first login
 - **Suspend Admins**: Super admin can suspend/reinstate admins in real-time
 - **Real-time Revocation**: Suspended admins are immediately logged out
+- **Two-Layer Security**: Admin creation scripts require master key + password verification
+- See `ADMIN_SECURITY_GUIDE.md` for detailed security documentation
 
 ### Next Steps
 1. 📝 Upload your Pre-DevOps course content (PDFs, videos)
@@ -383,6 +399,11 @@ EMAIL_FROM=CloudLiteracy <noreply@cloudliteracy.com>
 - Real-time admin suspension with forced logout
 - Secure payment processing through trusted gateways
 - Input validation and sanitization
+- **Two-layer admin creation security** (master key + password verification)
+  - Master key stored in `.env` (loaded via `process.env.ADMIN_MASTER_KEY`)
+  - Script prompts for key and compares with `.env` value
+  - Prevents unauthorized admin creation even with codebase access
+- AES-256 encryption for sensitive data (vouchers)
 
 ## Real-time Features
 
@@ -394,4 +415,4 @@ EMAIL_FROM=CloudLiteracy <noreply@cloudliteracy.com>
 
 ## License
 
-Proprietary - All rights reserved
+Proprietary - All rights reserved | CloudLiteracy

@@ -178,6 +178,9 @@ ORANGE_MONEY_API_KEY=your_orange_api_key
 ORANGE_MONEY_MERCHANT_ID=your_orange_merchant_id
 ORANGE_MONEY_BASE_URL=https://api.orange.com/orange-money-webpay
 
+# Admin Creation Security (REQUIRED)
+ADMIN_MASTER_KEY=your_64_character_hex_string_here
+
 # Frontend URL
 FRONTEND_URL=http://localhost:3000
 ```
@@ -187,14 +190,38 @@ FRONTEND_URL=http://localhost:3000
 - `JWT_SECRET` - Any random string (32+ characters)
 - `STRIPE_SECRET_KEY` - Your Stripe secret key
 - `STRIPE_PUBLISHABLE_KEY` - Your Stripe publishable key
+- `ADMIN_MASTER_KEY` - Master key for admin creation security
 
 **To generate JWT_SECRET, you can use:**
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-## Step 4: Seed Initial Data
+**To generate ADMIN_MASTER_KEY (IMPORTANT!):**
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
+**Example output:**
+```
+a3f8d9e2c1b4567890abcdef1234567890abcdef1234567890abcdef12345678
+```
+
+**Save this master key securely!** You'll need it every time you run admin creation scripts.
+
+**How it works:**
+- The master key is stored in `.env` file (not in version control)
+- When you run `node updateSuperAdmin.js`, the script:
+  1. Loads `.env` with `require('dotenv').config()`
+  2. Reads the key via `process.env.ADMIN_MASTER_KEY`
+  3. Prompts you to enter the master key
+  4. Compares your input with the `.env` value
+  5. Only proceeds if they match
+- This prevents unauthorized admin creation even with codebase access
+
+## Step 4: Seed Initial Data & Create Super Admin
+
+### Create Database Modules
 ```bash
 cd backend
 node seedModules.js
@@ -202,19 +229,66 @@ node seedModules.js
 
 This creates 7 Pre-DevOps modules in your database.
 
-## Step 4b: Create Admin Account
+### Create Primary Super Admin Account
+
+**🔐 Two-Layer Security System:**
+Admin creation requires:
+1. **Master Key** (from `.env` file)
+2. **Admin Password** (from database - only for updates)
 
 ```bash
-cd backend
-node createAdmin.js
+node updateSuperAdmin.js
 ```
 
-This creates an admin user with:
-- Email: `admin@cloudliteracy.com`
-- Password: `admin123`
-- Role: `admin`
+**What happens:**
+1. Script prompts: "Enter master key:"
+   - Enter the `ADMIN_MASTER_KEY` from your `.env` file
+   - This is Layer 1 security (prevents unauthorized script execution)
 
-**Important:** Change the admin password after first login in production!
+2. If no admin exists (first-time setup):
+   - Creates primary super admin with default credentials
+   - Email: `admin@cloudliteracy.com`
+   - Password: `***` (default)
+   - Role: `Super Admin`
+
+3. If admin already exists:
+   - Script prompts: "Enter primary super admin password:"
+   - Enter current admin password
+   - This is Layer 2 security (verifies you know the admin password)
+   - Option to update password
+
+**How it works:**
+- `require('dotenv').config()` loads `.env` file
+- `process.env.ADMIN_MASTER_KEY` reads the master key value
+- Script compares your input with the `.env` value
+- Both layers must pass for admin creation/update
+
+**Security Benefits:**
+✅ Even with codebase access, attacker needs master key from `.env`  
+✅ Even with `.env` access, attacker needs admin password  
+✅ Double protection for admin account security  
+
+**Important:** This is your main admin account. Change the password immediately after first login!
+
+### Change Admin Password:
+
+**Option 1: Via Admin Dashboard (Recommended)**
+1. Login as admin at http://localhost:3000/login
+   - Email: `admin@cloudliteracy.com`
+   - Password: `***`
+2. Go to Admin Dashboard → Settings tab
+3. Enter current password: `***`
+4. Enter new password and confirm
+5. Click "Change Password"
+
+**Option 2: Via Command Line**
+```bash
+cd backend
+node updateSuperAdmin.js
+```
+Follow the prompts to set a new password for the admin account.
+
+---
 
 ## Step 5: Start the Application
 
@@ -250,11 +324,12 @@ App opens at http://localhost:3000
 ### Admin Flow:
 1. Login with admin credentials:
    - Email: `admin@cloudliteracy.com`
-   - Password: `admin123`
+   - Password: `***` (default - change immediately!)
 2. Access Admin Dashboard at http://localhost:3000/admin
-3. View Overview tab (stats, recent activity)
-4. Check Users tab (search, view progress, expand details)
-5. Review Analytics tab (module performance)
+3. **First Step: Change Password** in Settings tab
+4. View Overview tab (stats, recent activity)
+5. Check Users tab (search, view progress, expand details)
+6. Review Analytics tab (module performance)
 
 ## Key Features Implemented
 
@@ -385,7 +460,7 @@ For now, you can test with **Stripe** which works immediately!
 5. 📝 Add email notifications for successful payments
 
 ### Before Production:
-1. 🚀 Change admin password from default `admin123`
+1. 🚀 Change admin password from default (use Admin Dashboard → Settings or run `node updateSuperAdmin.js`)
 2. 🚀 Implement proper error handling and logging
 3. 🚀 Set up proper file storage (AWS S3 or similar for production)
 4. 🚀 Add email notifications for successful payments

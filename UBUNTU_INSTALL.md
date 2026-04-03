@@ -323,7 +323,7 @@ node updateSuperAdmin.js
 Connected to MongoDB
 Super admin created/updated successfully!
 Email: admin@chaonboarding.com
-Password: admin123
+Password: ***
 ```
 
 ### 6. Start Backend Server
@@ -404,7 +404,7 @@ You should see:
 
 1. Click **"Login"**
 2. Email: `admin@chaonboarding.com`
-3. Password: `admin123`
+3. Password: `***`
 4. Click **"Login"**
 5. You should be redirected to **Admin Dashboard**
 

@@ -320,15 +320,6 @@ They can now:
 - ✅ Make payments
 - ✅ Access all features
 
----
-
-### Super Admin Login Credentials
-```
-Email: admin@cloudliteracy.com
-Password: admin123
-```
-
----
 
 ## Troubleshooting
 
