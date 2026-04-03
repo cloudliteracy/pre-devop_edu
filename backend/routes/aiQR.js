@@ -39,6 +39,7 @@ router.use(auth);
 router.use(superAdminOnlyAI);
 
 // Chat endpoints
+router.post('/chat/send-stream', aiQRController.sendMessageStream);
 router.post('/chat/send', aiQRController.sendMessage);
 router.get('/chat/conversation', aiQRController.getConversation);
 router.delete('/chat/conversation', aiQRController.clearConversation);

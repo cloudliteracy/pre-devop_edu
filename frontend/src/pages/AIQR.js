@@ -74,35 +74,114 @@ const AIQR = () => {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    const currentMessage = inputMessage;
     setInputMessage('');
     setIsTyping(true);
 
+    // Create placeholder for AI message
+    const aiMessageIndex = messages.length + 1;
+    const aiMessage = {
+      role: 'assistant',
+      content: '',
+      timestamp: new Date().toISOString(),
+      deliveryStatus: 'delivered',
+      isStreaming: true
+    };
+    setMessages(prev => [...prev, aiMessage]);
+
+    console.log('[FRONTEND] Starting streaming request...');
+
     try {
       const token = localStorage.getItem('token');
-      const { data } = await axios.post(
-        'http://localhost:5000/api/ai-qr/chat/send',
-        { message: inputMessage },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const response = await fetch('http://localhost:5000/api/ai-qr/chat/send-stream', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message: currentMessage })
+      });
 
-      const aiMessage = {
-        role: 'assistant',
-        content: data.message,
-        timestamp: data.timestamp,
-        isOutOfScope: data.isOutOfScope,
-        deliveryStatus: 'delivered'
-      };
+      console.log('[FRONTEND] Response received, starting to read stream...');
 
-      setMessages(prev => [...prev, aiMessage]);
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let fullResponse = '';
+      let isOutOfScope = false;
+      let chunkCount = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) {
+          console.log('[FRONTEND] Stream ended');
+          break;
+        }
+
+        const chunk = decoder.decode(value, { stream: true });
+        console.log('[FRONTEND] Raw chunk received:', chunk.substring(0, 100));
+        const lines = chunk.split('\n');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              console.log('[FRONTEND] Parsed data:', data.type, data.content?.substring(0, 20));
+
+              if (data.type === 'start') {
+                console.log('[FRONTEND] Stream started');
+              } else if (data.type === 'chunk') {
+                chunkCount++;
+                fullResponse += data.content;
+                console.log(`[FRONTEND] Chunk ${chunkCount}:`, data.content);
+                // Update the AI message in real-time
+                setMessages(prev => {
+                  const newMessages = [...prev];
+                  newMessages[aiMessageIndex] = {
+                    ...newMessages[aiMessageIndex],
+                    content: fullResponse
+                  };
+                  return newMessages;
+                });
+              } else if (data.type === 'done') {
+                console.log('[FRONTEND] Stream complete, total chunks:', chunkCount);
+                isOutOfScope = data.isOutOfScope;
+                // Final update
+                setMessages(prev => {
+                  const newMessages = [...prev];
+                  newMessages[aiMessageIndex] = {
+                    role: 'assistant',
+                    content: data.message,
+                    timestamp: data.timestamp,
+                    isOutOfScope: data.isOutOfScope,
+                    deliveryStatus: 'delivered',
+                    isStreaming: false
+                  };
+                  return newMessages;
+                });
+              } else if (data.type === 'error') {
+                console.error('[FRONTEND] Error from server:', data.message);
+                throw new Error(data.message);
+              }
+            } catch (e) {
+              console.error('[FRONTEND] Failed to parse line:', line, e);
+            }
+          }
+        }
+      }
     } catch (error) {
+      console.error('[FRONTEND] Streaming error:', error);
       const errorMessage = {
         role: 'assistant',
-        content: error.response?.data?.message || 'Failed to get response. Please try again.',
+        content: error.message || 'Failed to get response. Please try again.',
         timestamp: new Date().toISOString(),
         deliveryStatus: 'delivered',
         isError: true
       };
-      setMessages(prev => [...prev, errorMessage]);
+      setMessages(prev => {
+        const newMessages = [...prev];
+        newMessages[aiMessageIndex] = errorMessage;
+        return newMessages;
+      });
     } finally {
       setIsTyping(false);
     }
@@ -335,7 +414,10 @@ const AIQR = () => {
                     ...(msg.isError ? styles.errorMessage : {})
                   }}
                 >
-                  <div style={styles.messageContent}>{msg.content}</div>
+                  <div style={styles.messageContent}>
+                    {msg.content}
+                    {msg.isStreaming && <span style={styles.streamingCursor}></span>}
+                  </div>
                   <div style={styles.messageFooter}>
                     <span style={styles.messageTime}>
                       {new Date(msg.timestamp).toLocaleTimeString()}
@@ -568,7 +650,10 @@ const styles = {
     borderRadius: '15px',
     height: 'calc(100vh - 180px)',
     display: 'flex',
-    flexDirection: 'column'
+    flexDirection: 'column',
+    maxWidth: '750px',
+    margin: '0 auto',
+    width: '100%'
   },
   chatHeader: {
     padding: '15px 20px',
@@ -662,7 +747,17 @@ const styles = {
   messageContent: {
     fontSize: '15px',
     lineHeight: '1.5',
-    whiteSpace: 'pre-wrap'
+    whiteSpace: 'pre-wrap',
+    position: 'relative'
+  },
+  streamingCursor: {
+    display: 'inline-block',
+    width: '2px',
+    height: '18px',
+    backgroundColor: '#FFD700',
+    marginLeft: '2px',
+    animation: 'blink 1s infinite',
+    verticalAlign: 'middle'
   },
   messageFooter: {
     display: 'flex',
@@ -714,7 +809,10 @@ const styles = {
   knowledgeContainer: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '20px'
+    gap: '20px',
+    maxWidth: '750px',
+    margin: '0 auto',
+    width: '100%'
   },
   statsCard: {
     backgroundColor: '#1a1a1a',
@@ -879,6 +977,13 @@ styleSheet.insertRule(`
   @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.5; }
+  }
+`, styleSheet.cssRules.length);
+
+styleSheet.insertRule(`
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
   }
 `, styleSheet.cssRules.length);
 

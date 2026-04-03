@@ -4,6 +4,77 @@ const aiQRService = require('../services/aiQRService');
 const path = require('path');
 
 /**
+ * Send message to AI and get streaming response
+ */
+exports.sendMessageStream = async (req, res) => {
+  try {
+    const { message } = req.body;
+    const userId = req.user._id;
+
+    if (!message || message.trim().length === 0) {
+      return res.status(400).json({ message: 'Message cannot be empty' });
+    }
+
+    // Set headers for SSE
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+
+    // Get or create conversation
+    let conversation = await AIChatConversation.findOne({
+      userId,
+      isActive: true
+    });
+
+    if (!conversation) {
+      conversation = new AIChatConversation({
+        userId,
+        messages: []
+      });
+    }
+
+    // Add user message
+    conversation.messages.push({
+      role: 'user',
+      content: message,
+      timestamp: new Date(),
+      deliveryStatus: 'sent'
+    });
+
+    // Get conversation history
+    const recentHistory = conversation.messages.slice(-10);
+
+    let fullResponse = '';
+
+    // Stream AI response
+    await aiQRService.generateStreamingResponse(message, recentHistory, (chunk) => {
+      fullResponse += chunk;
+      res.write(`data: ${JSON.stringify({ chunk, done: false })}\n\n`);
+    });
+
+    // Add AI response to conversation
+    conversation.messages.push({
+      role: 'assistant',
+      content: fullResponse,
+      timestamp: new Date(),
+      deliveryStatus: 'delivered'
+    });
+
+    conversation.lastMessageAt = new Date();
+    await conversation.save();
+
+    // Send completion
+    res.write(`data: ${JSON.stringify({ chunk: '', done: true })}\n\n`);
+    res.end();
+
+  } catch (error) {
+    console.error('[STREAMING] Error:', error.message);
+    res.write(`data: ${JSON.stringify({ error: error.message, done: true })}\n\n`);
+    res.end();
+  }
+};
+
+/**
  * Send message to AI and get response
  */
 exports.sendMessage = async (req, res) => {

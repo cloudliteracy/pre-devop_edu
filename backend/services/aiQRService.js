@@ -11,9 +11,21 @@ const AIKnowledgeBaseState = require('../models/AIKnowledgeBaseState');
  */
 class AIQRService {
   constructor() {
-    this.apiKey = process.env.OPENAI_API_KEY;
-    this.model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
-    this.apiUrl = 'https://api.openai.com/v1/chat/completions';
+    // Multi-provider configuration
+    this.provider = process.env.AI_PROVIDER || 'openai';
+    
+    // OpenAI config
+    this.openaiKey = process.env.OPENAI_API_KEY;
+    this.openaiModel = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+    
+    // Grok config
+    this.grokKey = process.env.GROK_API_KEY;
+    this.grokModel = process.env.GROK_MODEL || 'grok-beta';
+    
+    // Groq config
+    this.groqKey = process.env.GROQ_API_KEY;
+    this.groqModel = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+    
     this.maxTokens = 1500;
     this.temperature = 0.7;
     
@@ -23,7 +35,32 @@ class AIQRService {
     
     // Rate limiting
     this.lastRequestTime = 0;
-    this.minRequestInterval = 3000; // 3 seconds between requests
+    this.minRequestInterval = 3000;
+    
+    console.log(`[AI_QR] Initialized with provider: ${this.provider}`);
+  }
+  
+  getProviderConfig() {
+    switch(this.provider) {
+      case 'grok':
+        return {
+          apiKey: this.grokKey,
+          model: this.grokModel,
+          apiUrl: 'https://api.x.ai/v1/chat/completions'
+        };
+      case 'groq':
+        return {
+          apiKey: this.groqKey,
+          model: this.groqModel,
+          apiUrl: 'https://api.groq.com/openai/v1/chat/completions'
+        };
+      default:
+        return {
+          apiKey: this.openaiKey,
+          model: this.openaiModel,
+          apiUrl: 'https://api.openai.com/v1/chat/completions'
+        };
+    }
   }
 
   /**
@@ -313,15 +350,10 @@ class AIQRService {
     }
   }
 
-  /**
-   * Validate OpenAI API key is configured
-   */
   validateConfiguration() {
-    if (!this.apiKey) {
-      throw new Error(
-        'OpenAI API key not configured. Please set OPENAI_API_KEY in your .env file. ' +
-        'Get your API key from https://platform.openai.com/api-keys'
-      );
+    const config = this.getProviderConfig();
+    if (!config.apiKey) {
+      throw new Error(`${this.provider.toUpperCase()} API key not configured in .env file`);
     }
   }
 
@@ -431,6 +463,98 @@ For detailed information, please upload platform documentation to the knowledge 
   }
 
   /**
+   * Generate streaming AI response
+   */
+  async generateStreamingResponse(userMessage, conversationHistory = [], onChunk) {
+    try {
+      this.validateConfiguration();
+
+      const now = Date.now();
+      const timeSinceLastRequest = now - this.lastRequestTime;
+      if (timeSinceLastRequest < this.minRequestInterval) {
+        const waitTime = Math.ceil((this.minRequestInterval - timeSinceLastRequest) / 1000);
+        throw new Error(`Please wait ${waitTime} seconds before sending another message.`);
+      }
+
+      const knowledgeBase = await this.loadKnowledgeBase();
+      const maxKnowledgeLength = this.provider === 'groq' ? 15000 : 50000;
+      const truncatedKnowledge = knowledgeBase.length > maxKnowledgeLength 
+        ? knowledgeBase.substring(0, maxKnowledgeLength) + '\n\n[Knowledge base truncated...]'
+        : knowledgeBase;
+
+      const systemPrompt = `You are an AI assistant for the CloudLiteracy educational platform. Answer questions ONLY about the platform.
+
+KNOWLEDGE BASE:
+${truncatedKnowledge}
+
+RULES:
+1. ONLY answer CloudLiteracy platform questions
+2. Reference specific files and code when relevant
+3. For out-of-scope questions, respond: "Sorry buddy! I can't answer that question right now! It's out of my scope."
+4. Be concise and accurate`;
+
+      const recentHistory = conversationHistory.slice(-5);
+      const messages = [
+        { role: 'system', content: systemPrompt },
+        ...recentHistory.map(msg => ({ role: msg.role, content: msg.content })),
+        { role: 'user', content: userMessage }
+      ];
+
+      this.lastRequestTime = now;
+      const config = this.getProviderConfig();
+
+      const response = await axios.post(
+        config.apiUrl,
+        {
+          model: config.model,
+          messages: messages,
+          max_tokens: this.maxTokens,
+          temperature: this.temperature,
+          stream: true
+        },
+        {
+          headers: {
+            'Authorization': `Bearer ${config.apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          responseType: 'stream',
+          timeout: 60000
+        }
+      );
+
+      let buffer = '';
+      
+      return new Promise((resolve, reject) => {
+        response.data.on('data', (chunk) => {
+          buffer += chunk.toString();
+          const lines = buffer.split('\n');
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const data = line.slice(6);
+              if (data === '[DONE]') continue;
+              
+              try {
+                const parsed = JSON.parse(data);
+                const content = parsed.choices[0]?.delta?.content;
+                if (content) onChunk(content);
+              } catch (e) {}
+            }
+          }
+        });
+
+        response.data.on('end', () => resolve());
+        response.data.on('error', reject);
+      });
+
+    } catch (error) {
+      console.error('[STREAMING] Error:', error.message);
+      throw error;
+    }
+  }
+
+  /**
    * Generate AI response to user query
    * @param {string} userMessage User's question
    * @param {Array} conversationHistory Previous messages
@@ -451,8 +575,8 @@ For detailed information, please upload platform documentation to the knowledge 
       // Load knowledge base
       const knowledgeBase = await this.loadKnowledgeBase();
 
-      // Truncate knowledge base if too large (to avoid token limits)
-      const maxKnowledgeLength = 50000; // ~12k tokens
+      // Truncate knowledge base (Groq has smaller context)
+      const maxKnowledgeLength = this.provider === 'groq' ? 15000 : 50000;
       const truncatedKnowledge = knowledgeBase.length > maxKnowledgeLength 
         ? knowledgeBase.substring(0, maxKnowledgeLength) + '\n\n[Knowledge base truncated due to size...]'
         : knowledgeBase;
@@ -514,24 +638,23 @@ When answering:
         { role: 'user', content: userMessage }
       ];
 
-      // Update last request time
       this.lastRequestTime = now;
 
-      // Call OpenAI API
+      const config = this.getProviderConfig();
       const response = await axios.post(
-        this.apiUrl,
+        config.apiUrl,
         {
-          model: this.model,
+          model: config.model,
           messages: messages,
           max_tokens: this.maxTokens,
           temperature: this.temperature
         },
         {
           headers: {
-            'Authorization': `Bearer ${this.apiKey}`,
+            'Authorization': `Bearer ${config.apiKey}`,
             'Content-Type': 'application/json'
           },
-          timeout: 30000 // 30 second timeout
+          timeout: 30000
         }
       );
 
