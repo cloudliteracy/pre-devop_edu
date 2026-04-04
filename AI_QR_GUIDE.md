@@ -25,6 +25,13 @@ The AI has access to:
 
 ### **Key Features**
 - ✅ **Super Admin Only Access**: Restricted to primary and regular super admins
+- ✅ **Multi-Provider AI Support**: Choose between Groq (FREE), OpenAI, or Grok
+- ✅ **Real-Time Streaming**: Word-by-word response display
+- ✅ **Voice Input/Output**: Speech-to-text and text-to-speech (FREE Web Speech API)
+  - 🎤 Microphone button for voice input with visual feedback
+  - 🔊 Speaker button on each message for text-to-speech
+  - Auto-read toggle to automatically speak AI responses
+  - Voice settings: Adjustable speed, pitch, and 13 languages
 - ✅ **Complete Codebase Access**: AI knows entire project structure
 - ✅ **Code-Aware Responses**: Can reference specific files, functions, and code
 - ✅ **Manual Knowledge Refresh**: Super admin controls when AI updates
@@ -53,43 +60,122 @@ The AI has access to:
 
 ## ⚙️ **Setup Instructions**
 
-### **Step 1: Get OpenAI API Key**
+### **AI Provider Options**
 
-1. Visit https://platform.openai.com/api-keys
-2. Sign up or log in to your OpenAI account
-3. Click **"Create new secret key"**
-4. Copy the API key (starts with `sk-...`)
-5. Save it securely - you won't see it again!
+Choose one of three AI providers:
 
-### **Step 2: Configure Backend**
+#### **Option 1: Groq AI (Recommended - FREE)**
 
-Add to your `.env` file:
+**Advantages:**
+- ✅ Completely FREE API access
+- ✅ Extremely fast inference (fastest in the market)
+- ✅ Open-source models (LLaMA 3.3 70B)
+- ✅ No credit card required
+- ✅ Generous rate limits
 
+**Setup:**
+1. Visit https://console.groq.com
+2. Sign up for free account
+3. Go to API Keys section
+4. Create new API key (starts with `gsk_`)
+5. Copy the key
+
+**Configuration (.env):**
 ```env
-# OpenAI API Configuration
-OPENAI_API_KEY=sk-your_actual_api_key_here
-OPENAI_MODEL=gpt-4-turbo-preview
+# AI Provider Selection
+AI_PROVIDER=groq
+
+# Groq Configuration
+GROQ_API_KEY=gsk_your_groq_api_key_here
+GROQ_MODEL=llama-3.3-70b-versatile
 ```
 
-**Model Options:**
-- `gpt-4-turbo-preview` - Most capable, recommended
-- `gpt-4` - Stable, reliable
-- `gpt-3.5-turbo` - Faster, cheaper (less accurate)
+**Available Models:**
+- `llama-3.3-70b-versatile` - Best overall (recommended)
+- `llama-3.1-70b-versatile` - Alternative
+- `mixtral-8x7b-32768` - Faster, smaller
 
-### **Step 3: Install Dependencies**
+---
+
+#### **Option 2: OpenAI (Paid)**
+
+**Advantages:**
+- ✅ Most capable models (GPT-4)
+- ✅ Excellent accuracy
+- ✅ Well-documented
+
+**Costs:**
+- GPT-4 Turbo: $0.01/1K input tokens, $0.03/1K output tokens
+- GPT-3.5 Turbo: $0.0005/1K input tokens, $0.0015/1K output tokens
+
+**Setup:**
+1. Visit https://platform.openai.com/api-keys
+2. Sign up or log in
+3. Click "Create new secret key"
+4. Copy the key (starts with `sk-`)
+
+**Configuration (.env):**
+```env
+# AI Provider Selection
+AI_PROVIDER=openai
+
+# OpenAI Configuration
+OPENAI_API_KEY=sk_your_openai_api_key_here
+OPENAI_MODEL=gpt-4o-mini
+```
+
+**Available Models:**
+- `gpt-4o-mini` - Cost-effective (recommended)
+- `gpt-4-turbo-preview` - Most capable
+- `gpt-3.5-turbo` - Fastest, cheapest
+
+---
+
+#### **Option 3: Grok AI (Paid - X.AI)**
+
+**Advantages:**
+- ✅ Latest X.AI technology
+- ✅ Good performance
+
+**Costs:**
+- Requires X.AI credits purchase
+- Pricing varies by usage
+
+**Setup:**
+1. Visit https://console.x.ai
+2. Create account and purchase credits
+3. Generate API key (starts with `xai-`)
+
+**Configuration (.env):**
+```env
+# AI Provider Selection
+AI_PROVIDER=grok
+
+# Grok Configuration
+GROK_API_KEY=xai_your_grok_api_key_here
+GROK_MODEL=grok-beta
+```
+
+---
+
+### **Step 1: Choose and Configure Provider**
+
+Add your chosen provider's configuration to `.env` file (see options above).
+
+### **Step 2: Install Dependencies**
 
 ```bash
 cd backend
 npm install pdf-parse
 ```
 
-### **Step 4: Restart Server**
+### **Step 3: Restart Server**
 
 ```bash
 npm run dev
 ```
 
-### **Step 5: Verify Setup**
+### **Step 4: Verify Setup**
 
 1. Go to Admin Dashboard → AI QR tab
 2. You should see the chat interface
@@ -219,6 +305,51 @@ Refresh knowledge base when:
 ---
 
 ## 💬 **Using the Chat Interface**
+
+### **Voice Features**
+
+#### **Voice Input (Speech-to-Text)**
+1. Click the 🎤 microphone button in the input area
+2. Allow browser microphone access (first time only)
+3. Speak your question clearly
+4. Button pulses while listening
+5. Click again to stop recording
+6. Text appears in input field automatically
+
+**Supported Browsers:**
+- ✅ Chrome/Edge (best support)
+- ✅ Safari (good support)
+- ⚠️ Firefox (limited support)
+
+#### **Voice Output (Text-to-Speech)**
+
+**Per-Message Playback:**
+1. Click 🔊 speaker button on any AI message
+2. Voice reads the message aloud
+3. Button changes color while speaking
+4. Click again to stop playback
+
+**Auto-Read Mode:**
+1. Toggle "Auto-read responses" switch in header
+2. All new AI responses automatically spoken
+3. Useful for hands-free operation
+
+**Voice Settings:**
+1. Click ⚙️ settings icon next to auto-read toggle
+2. Adjust speech speed (0.5x - 2x)
+3. Adjust pitch (0.5x - 2x)
+4. Select language from 13 options:
+   - English (US, UK, AU, IN)
+   - Spanish, French, German, Italian, Portuguese
+   - Chinese, Japanese, Korean
+   - Arabic, Hindi, Russian
+
+**Voice Features:**
+- ✅ FREE - Uses browser's Web Speech API
+- ✅ No external API costs
+- ✅ Works offline (after initial load)
+- ✅ Natural-sounding voices
+- ✅ Customizable speed and pitch
 
 ### **Asking Questions**
 
@@ -411,6 +542,12 @@ All AI QR interactions are logged:
 
 ## 💰 **Cost Management**
 
+### **Groq AI (FREE)**
+- ✅ No costs - completely free
+- ✅ No credit card required
+- ✅ Generous rate limits
+- ✅ Best option for most users
+
 ### **OpenAI Pricing (as of 2024)**
 
 **GPT-4 Turbo:**
@@ -428,7 +565,12 @@ All AI QR interactions are logged:
 
 ### **Cost Optimization**
 
-**Reduce Costs:**
+**Best Strategy:**
+1. **Use Groq AI (FREE)** - No costs, excellent performance
+2. Switch to OpenAI only if you need GPT-4 specific features
+3. Monitor usage on provider dashboard
+
+**If Using Paid Providers:**
 1. Use GPT-3.5 Turbo for simple questions
 2. Keep knowledge base concise (remove redundant docs)
 3. Clear chat history regularly
@@ -447,26 +589,31 @@ All AI QR interactions are logged:
 
 ### **Common Issues**
 
-#### **1. "OpenAI API key not configured"**
+#### **1. "AI Provider API key not configured"**
 
 **Solution:**
-- Check `.env` file has `OPENAI_API_KEY=sk-...`
-- Ensure no spaces around `=`
+- Check `.env` file has correct provider configuration
+- For Groq: `GROQ_API_KEY=gsk-...`
+- For OpenAI: `OPENAI_API_KEY=sk-...`
+- For Grok: `GROK_API_KEY=xai-...`
+- Ensure `AI_PROVIDER` matches your configured provider
 - Restart backend server
-- Verify key is valid on OpenAI dashboard
+- Verify key is valid on provider dashboard
 
 #### **2. "Failed to generate AI response"**
 
 **Possible Causes:**
 - Invalid API key
 - Rate limit exceeded
-- OpenAI service down
+- AI provider service down
 - Network connectivity issues
+- Knowledge base too large (Groq has smaller context limits)
 
 **Solution:**
-- Check OpenAI status: https://status.openai.com
+- Check provider status page
 - Verify API key is active
-- Check rate limits on OpenAI dashboard
+- Check rate limits on provider dashboard
+- If using Groq with large knowledge base, try OpenAI
 - Review server logs for detailed error
 
 #### **3. "Document indexing failed"**
@@ -498,6 +645,24 @@ All AI QR interactions are logged:
 - Wait for confirmation message
 - Check that documents are "Indexed" status
 - Review server logs for errors
+
+#### **6. "Voice input not working"**
+
+**Solution:**
+- Use Chrome or Edge browser (best support)
+- Allow microphone permissions in browser
+- Check system microphone is working
+- Try refreshing the page
+- Check browser console for errors
+
+#### **7. "Voice output not working"**
+
+**Solution:**
+- Check system volume is not muted
+- Try different browser (Chrome/Edge recommended)
+- Check browser console for errors
+- Verify text-to-speech is supported in your browser
+- Try different voice language in settings
 
 ---
 
@@ -582,12 +747,23 @@ this.temperature = 0.5; // Lower = more focused (0.0 - 1.0)
 
 ### **Model Selection**
 
-Switch AI models:
+Switch AI providers and models:
 
 ```env
-OPENAI_MODEL=gpt-4-turbo-preview  # Most capable
-OPENAI_MODEL=gpt-4                # Stable
-OPENAI_MODEL=gpt-3.5-turbo        # Faster, cheaper
+# Use Groq (FREE)
+AI_PROVIDER=groq
+GROQ_API_KEY=gsk_...
+GROQ_MODEL=llama-3.3-70b-versatile
+
+# Or use OpenAI (Paid)
+AI_PROVIDER=openai
+OPENAI_API_KEY=sk_...
+OPENAI_MODEL=gpt-4o-mini
+
+# Or use Grok (Paid)
+AI_PROVIDER=grok
+GROK_API_KEY=xai_...
+GROK_MODEL=grok-beta
 ```
 
 ---
@@ -615,6 +791,17 @@ OPENAI_MODEL=gpt-3.5-turbo        # Faster, cheaper
 
 ## 📝 **Changelog**
 
+**Version 2.0.0** (January 2025)
+- Multi-provider AI support (Groq, OpenAI, Grok)
+- FREE Groq AI integration
+- Real-time streaming responses
+- Voice input with speech-to-text
+- Voice output with text-to-speech
+- Auto-read toggle for AI responses
+- Voice settings (speed, pitch, 13 languages)
+- Improved knowledge base handling
+- Better error messages
+
 **Version 1.0.0** (January 2024)
 - Initial release
 - Super admin only access
@@ -630,22 +817,25 @@ OPENAI_MODEL=gpt-3.5-turbo        # Faster, cheaper
 
 ## 🎓 **Quick Start Checklist**
 
-- [ ] Get OpenAI API key
-- [ ] Add key to `.env` file
+- [ ] Choose AI provider (Groq recommended - FREE)
+- [ ] Get API key from provider
+- [ ] Add key and provider to `.env` file
 - [ ] Install `pdf-parse` package
 - [ ] Restart backend server
 - [ ] Access AI QR tab in Admin Dashboard
-- [ ] Upload README.md as PDF
-- [ ] Upload other platform documentation
+- [ ] Test voice input (🎤 microphone button)
+- [ ] Test voice output (🔊 speaker button)
+- [ ] Configure voice settings (speed, pitch, language)
+- [ ] Upload platform documentation PDFs
 - [ ] Click "Refresh Knowledge"
 - [ ] Test with sample question
 - [ ] Review knowledge base statistics
-- [ ] Set up OpenAI budget alerts
+- [ ] If using paid provider, set up budget alerts
 - [ ] Document your knowledge base structure
 
 ---
 
-**Last Updated**: January 2024  
-**Version**: 1.0.0  
+**Last Updated**: January 2025  
+**Version**: 2.0.0  
 **Maintained By**: CloudLiteracy Development Team  
 **Access Level**: Super Admin Only

@@ -1,6 +1,7 @@
 const cron = require('node-cron');
 const Voucher = require('./models/Voucher');
 const VoucherActivityLog = require('./models/VoucherActivityLog');
+const statefileService = require('./services/statefileService');
 
 // Run every day at midnight (00:00)
 const startVoucherExpirationCron = () => {
@@ -47,4 +48,30 @@ const startVoucherExpirationCron = () => {
   console.log('Voucher expiration cron job started (runs daily at midnight)');
 };
 
-module.exports = { startVoucherExpirationCron };
+// Run every day at 2:00 AM
+const startStatefileGenerationCron = () => {
+  cron.schedule('0 2 * * *', async () => {
+    try {
+      console.log('[Cron] Starting daily statefile generation...');
+
+      const systemUser = {
+        userId: 'system',
+        email: 'system@cloudliteracy.com',
+        name: 'System Auto-Backup'
+      };
+
+      const result = await statefileService.generateStatefile(systemUser, true, 'Daily automated backup');
+
+      console.log('[Cron] Daily statefile generated successfully:', result.s3Key);
+    } catch (error) {
+      console.error('[Cron] Error in statefile generation:', error);
+    }
+  });
+
+  console.log('Statefile generation cron job started (runs daily at 2:00 AM)');
+};
+
+module.exports = { 
+  startVoucherExpirationCron,
+  startStatefileGenerationCron
+};

@@ -55,12 +55,29 @@ A full-stack educational platform for pre-DevOps learning with payment integrati
 ### AI QR Assistant (Super Admin Only)
 - Multi-provider AI support (Groq, OpenAI, Grok)
 - Real-time streaming responses with word-by-word display
+- Voice input/output with Web Speech API (FREE, no external costs)
+  - Speech-to-text: Microphone button (🎤) with visual feedback
+  - Text-to-speech: Speaker button (🔊) on each AI message
+  - Auto-read toggle: Automatically speak AI responses
+  - Voice settings: Adjustable speed, pitch, and 13 languages
 - Complete codebase knowledge (auto-indexed project files)
 - PDF document upload for custom knowledge base
 - Platform-specific Q&A (features, infrastructure, operations)
 - Conversation history with persistent storage
 - Out-of-scope detection for non-platform questions
 - FREE Groq AI integration with fast inference
+
+### Statefile System (Super Admin Only)
+- Complete platform state snapshots (all database collections)
+- AWS S3 cloud storage with AES-256 encryption
+- Daily automated backups at 2:00 AM
+- Manual snapshot creation on-demand
+- Full rollback/restoration capability with password confirmation
+- Compare two statefiles to track changes
+- Download statefiles as JSON
+- Platform metrics capture (users, revenue, enrollments)
+- Audit trail with generation/restoration logs
+- Cost: < $0.01/month on AWS S3
 
 ### Additional Pages
 - About Us page with mission and vision
@@ -77,13 +94,15 @@ A full-stack educational platform for pre-DevOps learning with payment integrati
 - Nodemailer (email service)
 - Stripe, PayPal, MTN MoMo, Orange Money APIs
 - Groq AI / OpenAI / Grok AI (AI QR Assistant)
+- AWS S3 (statefile storage)
 
 **Frontend:**
 - React 18
-- Vite (build tool)
+- Vite (build tool with auto-open browser)
 - React Router
 - Axios
 - Socket.io-client
+- Web Speech API (voice features)
 
 ## Setup Instructions
 
@@ -187,6 +206,12 @@ OPENAI_MODEL=gpt-4o-mini
 GROK_API_KEY=your_grok_api_key
 GROK_MODEL=grok-beta
 
+# AWS S3 - Statefile Storage (optional - for backup/restore)
+AWS_ACCESS_KEY_ID=your_aws_access_key_id
+AWS_SECRET_ACCESS_KEY=your_aws_secret_access_key
+AWS_REGION=us-east-1
+AWS_S3_BUCKET=cloudliteracy-statefiles
+
 # Frontend URL
 FRONTEND_URL=http://localhost:5173
 ```
@@ -238,7 +263,7 @@ npm run dev
 
 Frontend runs on: http://localhost:5173
 
-**Note:** Frontend now uses Vite instead of Create React App for faster builds and better performance.
+**Note:** Frontend now uses Vite instead of Create React App for faster builds, better performance, and auto-opens browser on `npm run dev`.
 
 ## API Endpoints
 
@@ -311,20 +336,30 @@ Frontend runs on: http://localhost:5173
 - GET `/api/vouchers/my-vouchers` - Get assigned vouchers
 - POST `/api/vouchers/:id/redeem` - Mark voucher as redeemed
 
+### Statefile System (super admin only)
+- POST `/api/statefile/create` - Create new statefile
+- GET `/api/statefile/list` - Get all statefiles (paginated)
+- GET `/api/statefile/statistics` - Get statistics
+- GET `/api/statefile/:id` - Get single statefile
+- GET `/api/statefile/:id/download` - Download statefile (pre-signed URL)
+- POST `/api/statefile/:id/restore` - Restore from statefile (requires password)
+- DELETE `/api/statefile/:id` - Delete statefile
+- GET `/api/statefile/compare/:id1/:id2` - Compare two statefiles
+
 ## Project Structure
 
 ```
 cloudliteracy_edu/
 ├── backend/
 │   ├── config/          # Database configuration
-│   ├── models/          # Mongoose schemas (User, Module, Payment, Rating, Progress, Voucher, VoucherActivityLog)
-│   ├── routes/          # API routes (auth, modules, payments, quiz, ratings, admin, progress, vouchers)
+│   ├── models/          # Mongoose schemas (User, Module, Payment, Rating, Progress, Voucher, Statefile)
+│   ├── routes/          # API routes (auth, modules, payments, quiz, ratings, admin, progress, vouchers, statefile)
 │   ├── controllers/     # Business logic
 │   ├── middleware/      # Auth & admin access control
-│   ├── services/        # Email service
+│   ├── services/        # Email, S3, statefile services
 │   ├── utils/           # Encryption utilities
 │   ├── server.js        # Entry point with Socket.io
-│   ├── cronJobs.js      # Automated tasks (voucher expiration)
+│   ├── cronJobs.js      # Automated tasks (voucher expiration, daily statefiles)
 │   ├── seedModules.js   # Database seeding script
 │   ├── updateSuperAdmin.js  # Super admin setup script
 │   └── .env.example     # Environment variables template

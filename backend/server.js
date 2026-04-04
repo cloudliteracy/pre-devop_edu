@@ -23,7 +23,8 @@ const voucherRoutes = require('./routes/vouchers');
 const helpdeskRoutes = require('./routes/helpdesk');
 const testimonialRoutes = require('./routes/testimonials');
 const aiQRRoutes = require('./routes/aiQR');
-const { startVoucherExpirationCron } = require('./cronJobs');
+const statefileRoutes = require('./routes/statefile');
+const { startVoucherExpirationCron, startStatefileGenerationCron } = require('./cronJobs');
 
 const app = express();
 const server = http.createServer(app);
@@ -58,6 +59,7 @@ app.use('/api/vouchers', voucherRoutes);
 app.use('/api/helpdesk', helpdeskRoutes);
 app.use('/api/testimonials', testimonialRoutes);
 app.use('/api/ai-qr', aiQRRoutes);
+app.use('/api/statefile', statefileRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'CloudLiteracy API Server' });
@@ -180,4 +182,5 @@ server.listen(PORT, () => {
   
   // Start cron jobs
   startVoucherExpirationCron();
+  startStatefileGenerationCron();
 });

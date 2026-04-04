@@ -9,6 +9,13 @@ export default defineConfig({
     loader: 'jsx'
   },
   server: {
+    open: true,
+    host: true,
+    allowedHosts: [
+      'nonincreasable-catheptic-stanford.ngrok-free.dev',
+      '.ngrok-free.dev',
+      '.ngrok.io'
+    ],
     proxy: {
       '/api': {
         target: 'http://localhost:5000',
