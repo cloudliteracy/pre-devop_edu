@@ -143,6 +143,15 @@ exports.login = async (req, res) => {
       }
     }
 
+    // Check if MFA is enabled
+    if (user.mfaEnabled) {
+      return res.json({
+        requiresMFA: true,
+        userId: user._id,
+        message: 'Please enter your authentication code'
+      });
+    }
+
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
     // Self-healing: Ensure anyone with isSuperAdmin: true always has the admin role

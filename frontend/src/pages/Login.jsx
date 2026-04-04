@@ -53,6 +53,13 @@ const Login = () => {
       }
 
       const { data } = response;
+      
+      // Check if MFA is required
+      if (data.requiresMFA) {
+        navigate('/mfa-verify', { state: { userId: data.userId } });
+        return;
+      }
+      
       login(data.token, data.user);
       
       if (data.user.isSuperAdmin) {

@@ -1,0 +1,33 @@
+{
+  "description": "Build a strong foundation with our comprehensive 7-module course.\nEach module includes PDFs, videos, and interactive quizzes.",
+  "features": {
+    "modules": {
+      "title": "7 Modules",
+      "description": "Comprehensive curriculum"
+    },
+    "video": {
+      "title": "Video Content",
+      "description": "Learn at your own pace"
+    },
+    "quizzes": {
+      "title": "Quizzes",
+      "description": "Test your knowledge"
+    }
+  },
+  "buttons": {
+    "browseModules": "Browse Modules",
+    "becomePartner": "Become A Partner"
+  },
+  "rating": {
+    "title": "Rate Our Platform",
+    "subtitle": "Help us improve by sharing your experience",
+    "thankYou": "Thank you for your rating!",
+    "averageRating": "Average Rating",
+    "totalRatings": "Total Ratings"
+  },
+  "testimonials": {
+    "title": "Share Your Testimonial",
+    "subtitle": "Tell others about your CloudLiteracy experience!",
+    "writeTestimonial": "Write Testimonial"
+  }
+}

@@ -8,6 +8,8 @@ const { optionalAuth } = require('./middleware/auth');
 const trackVisitor = require('./middleware/trackVisitor');
 
 const authRoutes = require('./routes/auth');
+const mfaRoutes = require('./routes/mfa');
+const languageRoutes = require('./routes/language');
 const moduleRoutes = require('./routes/modules');
 const paymentRoutes = require('./routes/payments');
 const quizRoutes = require('./routes/quiz');
@@ -44,6 +46,8 @@ app.use(trackVisitor);
 app.use('/uploads', express.static('uploads'));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/mfa', mfaRoutes);
+app.use('/api/language', languageRoutes);
 app.use('/api/modules', moduleRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/quiz', quizRoutes);

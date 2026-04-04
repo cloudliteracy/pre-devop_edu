@@ -19,6 +19,7 @@ A full-stack educational platform for pre-DevOps learning with payment integrati
 
 ### User Experience
 - User authentication with JWT tokens
+- Two-Factor Authentication (TOTP) with authenticator apps
 - Role-based access control (user/admin/super admin)
 - Black (#000000, #1a1a1a) and gold (#FFD700) themed UI
 - Password visibility toggles and drag-drop captcha
@@ -79,6 +80,32 @@ A full-stack educational platform for pre-DevOps learning with payment integrati
 - Audit trail with generation/restoration logs
 - Cost: < $0.01/month on AWS S3
 
+### Progressive Web App (PWA)
+- Install to home screen (works like native app)
+- Offline access to cached modules
+- Background sync for progress tracking
+- Push notification infrastructure
+- Fast loading with service worker caching
+- App-like experience without app store
+
+### Multi-Factor Authentication (MFA)
+- TOTP-based two-factor authentication
+- QR code setup with authenticator apps
+- 10 single-use backup codes
+- Rate limiting (5 attempts per 15 minutes)
+- AES-256 encryption for secrets
+- Zero ongoing costs (no SMS fees)
+- Support for Google Authenticator, Authy, Microsoft Authenticator
+
+### Internationalization (i18n)
+- 6 languages supported: English, French, Spanish, Portuguese, Arabic, Swahili
+- Language selector in navbar with flag emojis
+- RTL (Right-to-Left) support for Arabic
+- Persistent language preference (localStorage + database)
+- Auto-detection from browser settings
+- 100% translated UI (auth, navigation, modules, MFA)
+- Zero ongoing costs (no external APIs)
+
 ### Additional Pages
 - About Us page with mission and vision
 - Contact Us page with form submission
@@ -90,6 +117,7 @@ A full-stack educational platform for pre-DevOps learning with payment integrati
 - Node.js + Express
 - MongoDB
 - JWT Authentication
+- TOTP (speakeasy, qrcode)
 - Socket.io (real-time features)
 - Nodemailer (email service)
 - Stripe, PayPal, MTN MoMo, Orange Money APIs
@@ -103,6 +131,8 @@ A full-stack educational platform for pre-DevOps learning with payment integrati
 - Axios
 - Socket.io-client
 - Web Speech API (voice features)
+- Service Workers (PWA)
+- i18next + react-i18next (internationalization)
 
 ## Setup Instructions
 
@@ -187,6 +217,9 @@ EMAIL_FROM=CloudLiteracy <your_email@gmail.com>
 
 # Voucher Encryption (Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
 VOUCHER_ENCRYPTION_KEY=your_64_character_hex_string_here
+
+# MFA Encryption (Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+MFA_ENCRYPTION_KEY=your_64_character_hex_string_here
 
 # Admin Creation Security (Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
 ADMIN_MASTER_KEY=your_64_character_hex_string_here

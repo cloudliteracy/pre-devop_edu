@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DonateModal from './DonateModal';
+import { useTranslation } from 'react-i18next';
 
 const Footer = () => {
   const [isDonateModalOpen, setIsDonateModalOpen] = useState(false);
   const [hoveredLink, setHoveredLink] = useState(false);
   const [hoveredButton, setHoveredButton] = useState(false);
+  const { t } = useTranslation();
   return (
     <>
       <footer style={styles.footer}>
@@ -21,13 +23,13 @@ const Footer = () => {
               onMouseEnter={() => setHoveredLink(true)}
               onMouseLeave={() => setHoveredLink(false)}
             >
-              Privacy Policy
+              {t('nav:privacy')}
             </Link>
           </div>
           
           <div style={styles.center}>
             <p style={styles.copyright}>
-              © CloudLiteracy Inc. All Rights Reserved
+              © CloudLiteracy Inc. {t('footer:allRightsReserved')}
             </p>
           </div>
           
@@ -38,12 +40,12 @@ const Footer = () => {
                 transform: hoveredButton ? 'scale(1.05)' : 'scale(1)',
                 boxShadow: hoveredButton ? '0 4px 20px rgba(255, 215, 0, 0.4)' : 'none'
               }}
-              title="If you like what we do, please donate"
+              title={t('footer:donateTitle')}
               onClick={() => setIsDonateModalOpen(true)}
               onMouseEnter={() => setHoveredButton(true)}
               onMouseLeave={() => setHoveredButton(false)}
             >
-              ❤️ Donate
+              ❤️ {t('footer:donate')}
             </button>
           </div>
         </div>

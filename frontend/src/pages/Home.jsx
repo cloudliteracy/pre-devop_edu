@@ -6,9 +6,11 @@ import AnnouncementBar from '../components/AnnouncementBar';
 import HelpDeskButton from '../components/HelpDeskButton';
 import FeaturedTestimonials from '../components/FeaturedTestimonials';
 import TestimonialForm from '../components/TestimonialForm';
+import { useTranslation } from 'react-i18next';
 
 const Home = () => {
   const { isAuthenticated, user } = useContext(AuthContext);
+  const { t } = useTranslation();
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [stats, setStats] = useState({ averageRating: 0, totalRatings: 0 });
@@ -16,7 +18,7 @@ const Home = () => {
   const [showTestimonialForm, setShowTestimonialForm] = useState(false);
   const [userTestimonial, setUserTestimonial] = useState(null);
   const [checkTestimonialLoading, setCheckTestimonialLoading] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0); 
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     fetchRatingStats();
@@ -26,7 +28,7 @@ const Home = () => {
     if (isAuthenticated && user) {
       checkUserTestimonial();
     }
-  }, [isAuthenticated, user]); 
+  }, [isAuthenticated, user]);
 
   const fetchRatingStats = async () => {
     try {
@@ -68,7 +70,7 @@ const Home = () => {
       const { data } = await axios.get('http://localhost:5000/api/testimonials', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      
+
       const myTestimonial = data.testimonials.find(t => t.userId._id === user.id || t.userId._id === user._id);
       setUserTestimonial(myTestimonial || null);
     } catch (error) {
@@ -91,106 +93,104 @@ const Home = () => {
       <HelpDeskButton />
       <div style={styles.contentWrapper}>
         <div style={styles.hero}>
-        <h1 style={styles.mainTitle}>Welcome to CloudLiteracy</h1>
-        <h2 style={styles.subtitle}>Master Pre-DevOps - One Module at a Time</h2>
-        <p style={styles.description}>
-          Build a strong foundation with our comprehensive 7-module course.
-          <br />
-          Each module includes PDFs, videos, and interactive quizzes.
-        </p>
-        
-        <div style={styles.features}>
-          <div style={styles.feature}>
-            <div style={styles.featureIcon}>📚</div>
-            <h3 style={styles.featureTitle}>7 Modules</h3>
-            <p style={styles.featureText}>Comprehensive curriculum</p>
+          <h1 style={styles.mainTitle}>{t('common:welcome')}</h1>
+          <h2 style={styles.subtitle}>{t('common:tagline')}</h2>
+          <p style={styles.description}>
+            {t('home:description')}
+          </p>
+
+          <div style={styles.features}>
+            <div style={styles.feature}>
+              <div style={styles.featureIcon}>📚</div>
+              <h3 style={styles.featureTitle}>{t('home:features.modules.title')}</h3>
+              <p style={styles.featureText}>{t('home:features.modules.description')}</p>
+            </div>
+            <div style={styles.feature}>
+              <div style={styles.featureIcon}>🎥</div>
+              <h3 style={styles.featureTitle}>{t('home:features.video.title')}</h3>
+              <p style={styles.featureText}>{t('home:features.video.description')}</p>
+            </div>
+            <div style={styles.feature}>
+              <div style={styles.featureIcon}>✅</div>
+              <h3 style={styles.featureTitle}>{t('home:features.quizzes.title')}</h3>
+              <p style={styles.featureText}>{t('home:features.quizzes.description')}</p>
+            </div>
           </div>
-          <div style={styles.feature}>
-            <div style={styles.featureIcon}>🎥</div>
-            <h3 style={styles.featureTitle}>Video Content</h3>
-            <p style={styles.featureText}>Learn at your own pace</p>
-          </div>
-          <div style={styles.feature}>
-            <div style={styles.featureIcon}>✅</div>
-            <h3 style={styles.featureTitle}>Quizzes</h3>
-            <p style={styles.featureText}>Test your knowledge</p>
+
+          <div style={styles.buttonGroup}>
+            <Link to="/modules" style={{ textDecoration: 'none' }}>
+              <button style={styles.primaryButton}>
+                {t('home:buttons.browseModules')}
+              </button>
+            </Link>
+            <Link to="/partner-packages" style={{ textDecoration: 'none' }}>
+              <button style={styles.secondaryButton}>
+                🤝 {t('home:buttons.becomePartner')}
+              </button>
+            </Link>
           </div>
         </div>
 
-        <div style={styles.buttonGroup}>
-          <Link to="/modules" style={{ textDecoration: 'none' }}>
-            <button style={styles.primaryButton}>
-              Browse Modules
-            </button>
-          </Link>
-          <Link to="/partner-packages" style={{ textDecoration: 'none' }}>
-            <button style={styles.secondaryButton}>
-              🤝 Become A Partner
-            </button>
-          </Link>
-        </div>
-      </div>
+        {/* Rating Section */}
+        <div style={styles.ratingSection}>
+          <h2 style={styles.ratingTitle}>{t('home:rating.title')}</h2>
+          <p style={styles.ratingSubtitle}>{t('home:rating.subtitle')}</p>
 
-      {/* Rating Section */}
-      <div style={styles.ratingSection}>
-        <h2 style={styles.ratingTitle}>Rate Our Platform</h2>
-        <p style={styles.ratingSubtitle}>Help us improve by sharing your experience</p>
-        
-        <div style={styles.starsContainer}>
-          {[1, 2, 3, 4, 5].map((star) => (
-            <span
-              key={star}
-              style={{
-                ...styles.star,
-                color: star <= (hoverRating || rating) ? '#FFD700' : '#333'
-              }}
-              onMouseEnter={() => setHoverRating(star)}
-              onMouseLeave={() => setHoverRating(0)}
-              onClick={() => handleRatingClick(star)}
-            >
-              ★
-            </span>
-          ))}
-        </div>
-
-        {submitted && (
-          <div style={styles.thankYou}>Thank you for your rating! ❤️</div>
-        )}
-
-        <div style={styles.statsContainer}>
-          <div style={styles.statItem}>
-            <span style={styles.statValue}>{stats.averageRating}</span>
-            <span style={styles.statLabel}>Average Rating</span>
+          <div style={styles.starsContainer}>
+            {[1, 2, 3, 4, 5].map((star) => (
+              <span
+                key={star}
+                style={{
+                  ...styles.star,
+                  color: star <= (hoverRating || rating) ? '#FFD700' : '#333'
+                }}
+                onMouseEnter={() => setHoverRating(star)}
+                onMouseLeave={() => setHoverRating(0)}
+                onClick={() => handleRatingClick(star)}
+              >
+                ★
+              </span>
+            ))}
           </div>
-          <div style={styles.statDivider}></div>
-          <div style={styles.statItem}>
-            <span style={styles.statValue}>{stats.totalRatings}</span>
-            <span style={styles.statLabel}>Total Ratings</span>
+
+          {submitted && (
+            <div style={styles.thankYou}>{t('home:rating.thankYou')} ❤️</div>
+          )}
+
+          <div style={styles.statsContainer}>
+            <div style={styles.statItem}>
+              <span style={styles.statValue}>{stats.averageRating}</span>
+              <span style={styles.statLabel}>{t('home:rating.averageRating')}</span>
+            </div>
+            <div style={styles.statDivider}></div>
+            <div style={styles.statItem}>
+              <span style={styles.statValue}>{stats.totalRatings}</span>
+              <span style={styles.statLabel}>{t('home:rating.totalRatings')}</span>
+            </div>
           </div>
         </div>
-      </div>
       </div>
 
       {/* Featured Testimonials */}
       <FeaturedTestimonials refreshKey={refreshKey} />
-      
+
       {/* Testimonial Submission Section */}
       {!checkTestimonialLoading && isAuthenticated && !userTestimonial && (
         <div style={styles.testimonialSection}>
-          <h2 style={styles.testimonialTitle}>Share Your Testimonial</h2>
-          <p style={styles.testimonialSubtitle}>Tell others about your CloudLiteracy experience!</p>
-          
+          <h2 style={styles.testimonialTitle}>{t('home:testimonials.title')}</h2>
+          <p style={styles.testimonialSubtitle}>{t('home:testimonials.subtitle')}</p>
+
           {!showTestimonialForm ? (
-            <button 
+            <button
               onClick={() => setShowTestimonialForm(true)}
               style={styles.testimonialCtaButton}
             >
-              ✍️ Write Testimonial
+              ✍️ {t('home:testimonials.writeTestimonial')}
             </button>
           ) : (
-            <TestimonialForm 
+            <TestimonialForm
               onSuccess={handleTestimonialSuccess}
-              onCancel={() => setShowTestimonialForm(false)} 
+              onCancel={() => setShowTestimonialForm(false)}
             />
           )}
         </div>
@@ -292,18 +292,6 @@ const styles = {
     fontWeight: 'bold',
     cursor: 'pointer',
     transition: 'all 0.3s'
-  },
-  csrButton: {
-    padding: '18px 45px',
-    fontSize: '18px',
-    backgroundColor: '#1a1a1a',
-    color: '#FFD700',
-    border: '2px solid #FFD700',
-    borderRadius: '10px',
-    fontWeight: 'bold',
-    cursor: 'pointer',
-    transition: 'all 0.3s',
-    boxShadow: '0 0 20px rgba(255, 215, 0, 0.3)'
   },
   ratingSection: {
     backgroundColor: '#1a1a1a',

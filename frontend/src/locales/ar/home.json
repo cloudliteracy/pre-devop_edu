@@ -1,0 +1,33 @@
+{
+  "description": "بناء أساس قوي مع دوراتنا الشاملة المكونة من 7 وحدات.\nكل وحدة تشمل ملفات PDF، فيديوهات، واختبارات تفاعلية.",
+  "features": {
+    "modules": {
+      "title": "7 وحدات",
+      "description": "منهج شامل"
+    },
+    "video": {
+      "title": "محتوى فيديو",
+      "description": "تعلم بالسرعة التي تناسبك"
+    },
+    "quizzes": {
+      "title": "اختبارات",
+      "description": "اختبر معرفتك"
+    }
+  },
+  "buttons": {
+    "browseModules": "تصفح الوحدات",
+    "becomePartner": "كن شريكاً"
+  },
+  "rating": {
+    "title": "قيم منصتنا",
+    "subtitle": "ساعدنا على التحسين بمشاركة تجربتك",
+    "thankYou": "شكراً لتقييمك!",
+    "averageRating": "متوسط التقييم",
+    "totalRatings": "إجمالي التقييمات"
+  },
+  "testimonials": {
+    "title": "شارك شهادتك",
+    "subtitle": "أخبر الآخرين عن تجربتك مع CloudLiteracy!",
+    "writeTestimonial": "اكتب شهادة"
+  }
+}

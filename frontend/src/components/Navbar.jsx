@@ -1,10 +1,13 @@
 import React, { useContext } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import LanguageSelector from './LanguageSelector';
+import { useTranslation } from 'react-i18next';
 
 const Navbar = () => {
   const { user, logout, isAuthenticated } = useContext(AuthContext);
   const location = useLocation();
+  const { t } = useTranslation();
   const [hoveredLink, setHoveredLink] = React.useState(null);
 
   const getLinkStyle = (linkName) => ({
@@ -34,13 +37,14 @@ const Navbar = () => {
           </Link>
         </div>
         <div style={styles.menu}>
+          <LanguageSelector />
           <Link 
             to="/" 
             style={getLinkStyle('home')}
             onMouseEnter={() => setHoveredLink('home')}
             onMouseLeave={() => setHoveredLink(null)}
           >
-            Home
+            {t('nav:home')}
           </Link>
           <Link 
             to={location.pathname === '/modules' ? '/' : '/modules'} 
@@ -48,7 +52,7 @@ const Navbar = () => {
             onMouseEnter={() => setHoveredLink('modules')}
             onMouseLeave={() => setHoveredLink(null)}
           >
-            Modules
+            {t('nav:modules')}
           </Link>
           <Link 
             to={location.pathname === '/chat' ? '/' : '/chat'} 
@@ -56,7 +60,7 @@ const Navbar = () => {
             onMouseEnter={() => setHoveredLink('chat')}
             onMouseLeave={() => setHoveredLink(null)}
           >
-            Chat
+            {t('nav:chat')}
           </Link>
           <Link 
             to={location.pathname === '/polls' ? '/' : '/polls'}  
@@ -64,7 +68,7 @@ const Navbar = () => {
             onMouseEnter={() => setHoveredLink('polls')}
             onMouseLeave={() => setHoveredLink(null)}
           >
-            Polls
+            {t('nav:polls')}
           </Link>
           {isAuthenticated && user?.role !== 'admin' && !user?.isSuperAdmin && user?.role !== 'partner' && (
             <Link 
@@ -73,7 +77,7 @@ const Navbar = () => {
               onMouseEnter={() => setHoveredLink('vouchers')}
               onMouseLeave={() => setHoveredLink(null)}
             >
-              🎓 AWS Vouchers
+              🎓 {t('nav:vouchers')}
             </Link>
           )}
 
@@ -83,7 +87,7 @@ const Navbar = () => {
             onMouseEnter={() => setHoveredLink('about')}
             onMouseLeave={() => setHoveredLink(null)}
           >
-            About Us
+            {t('nav:about')}
           </Link>
 
           <Link 
@@ -92,7 +96,7 @@ const Navbar = () => {
             onMouseEnter={() => setHoveredLink('contact')}
             onMouseLeave={() => setHoveredLink(null)}
           >
-            Contact Us
+            {t('nav:contact')}
           </Link>
           {isAuthenticated ? (
             <>
@@ -103,7 +107,7 @@ const Navbar = () => {
                   onMouseEnter={() => setHoveredLink('admin')}
                   onMouseLeave={() => setHoveredLink(null)}
                 >
-                  Admin
+                  {t('nav:admin')}
                 </Link>
               )}
               <Link to={location.pathname === '/profile' ? '/' : '/profile'} style={styles.profileLink}>
@@ -118,10 +122,10 @@ const Navbar = () => {
                     {user?.name?.charAt(0).toUpperCase()}
                   </div>
                 )}
-                <span style={styles.userName}>Hello, {user?.name}</span>
+                <span style={styles.userName}>{t('common:welcome')}, {user?.name}</span>
               </Link>
               <button onClick={logout} style={styles.logoutButton}>
-                Logout
+                {t('auth:logout')}
               </button>
             </>
           ) : (
@@ -132,7 +136,7 @@ const Navbar = () => {
                 onMouseEnter={() => setHoveredLink('login')}
                 onMouseLeave={() => setHoveredLink(null)}
               >
-                Login
+                {t('auth:login')}
               </Link>
               <Link 
                 to={location.pathname === '/register' ? '/' : '/register'} 
@@ -140,7 +144,7 @@ const Navbar = () => {
                 onMouseEnter={() => setHoveredLink('register')}
                 onMouseLeave={() => setHoveredLink(null)}
               >
-                Register
+                {t('auth:register')}
               </Link>
             </>
           )}

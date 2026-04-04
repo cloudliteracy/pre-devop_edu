@@ -1,0 +1,33 @@
+{
+  "description": "Jenga msingi thabiti na kozi yetu kamili ya moduli 7.\nKila moduli inajumuisha PDF, video, na maswali ya mwingiliano.",
+  "features": {
+    "modules": {
+      "title": "Moduli 7",
+      "description": "Mtaala kamili"
+    },
+    "video": {
+      "title": "Maudhui ya video",
+      "description": "Jifunze kwa kasi yako"
+    },
+    "quizzes": {
+      "title": "Maswali",
+      "description": "Jaribu ujuzi wako"
+    }
+  },
+  "buttons": {
+    "browseModules": "Vinjari moduli",
+    "becomePartner": "Kuwa mshirika"
+  },
+  "rating": {
+    "title": "Kadirisha jukwaa letu",
+    "subtitle": "Tusaidie kuboresha kwa kushiriki uzoefu wako",
+    "thankYou": "Asante kwa ukadirishaji wako!",
+    "averageRating": "Wastani wa ukadirishaji",
+    "totalRatings": "Jumla ya ukadirishaji"
+  },
+  "testimonials": {
+    "title": "Shiriki ushuhuda wako",
+    "subtitle": "Waambie wengine kuhusu uzoefu wako na CloudLiteracy!",
+    "writeTestimonial": "Andika ushuhuda"
+  }
+}

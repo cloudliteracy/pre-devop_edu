@@ -566,7 +566,9 @@ const styles = {
     backgroundColor: '#1a1a1a',
     border: '1px solid #333',
     borderRadius: '15px',
-    height: 'calc(100vh - 180px)',
+    height: '600px',
+    maxWidth: '500px',
+    margin: '0 auto',
     display: 'flex',
     flexDirection: 'column'
   },

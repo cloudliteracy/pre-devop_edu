@@ -1,0 +1,33 @@
+{
+  "description": "Construisez une base solide avec notre cours complet de 7 modules.\nChaque module comprend des PDF, des vidéos et des quiz interactifs.",
+  "features": {
+    "modules": {
+      "title": "7 Modules",
+      "description": "Programme complet"
+    },
+    "video": {
+      "title": "Contenu vidéo",
+      "description": "Apprenez à votre rythme"
+    },
+    "quizzes": {
+      "title": "Quiz",
+      "description": "Testez vos connaissances"
+    }
+  },
+  "buttons": {
+    "browseModules": "Parcourir les modules",
+    "becomePartner": "Devenir partenaire"
+  },
+  "rating": {
+    "title": "Évaluez notre plateforme",
+    "subtitle": "Aidez-nous à nous améliorer en partageant votre expérience",
+    "thankYou": "Merci pour votre évaluation !",
+    "averageRating": "Note moyenne",
+    "totalRatings": "Nombre total d'évaluations"
+  },
+  "testimonials": {
+    "title": "Partagez votre témoignage",
+    "subtitle": "Parlez aux autres de votre expérience CloudLiteracy !",
+    "writeTestimonial": "Écrire un témoignage"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "home": "Home",
+  "modules": "Modules",
+  "about": "About Us",
+  "contact": "Contact",
+  "privacy": "Privacy Policy",
+  "chat": "Community Chat",
+  "polls": "Polls",
+  "vouchers": "AWS Vouchers",
+  "testimonials": "Testimonials",
+  "announcements": "Announcements",
+  "profile": "Profile",
+  "admin": "Admin Dashboard",
+  "aiAssistant": "AI Assistant",
+  "mfaSettings": "MFA Settings",
+  "partnerPackages": "Partner Packages"
+}

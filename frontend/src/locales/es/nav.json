@@ -1,0 +1,17 @@
+{
+  "home": "Inicio",
+  "modules": "Módulos",
+  "about": "Acerca de",
+  "contact": "Contacto",
+  "privacy": "Política de privacidad",
+  "chat": "Chat comunitario",
+  "polls": "Encuestas",
+  "vouchers": "Cupones AWS",
+  "testimonials": "Testimonios",
+  "announcements": "Anuncios",
+  "profile": "Perfil",
+  "admin": "Panel de administración",
+  "aiAssistant": "Asistente IA",
+  "mfaSettings": "Configuración MFA",
+  "partnerPackages": "Paquetes de socios"
+}

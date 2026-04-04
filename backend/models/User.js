@@ -27,6 +27,10 @@ const userSchema = new mongoose.Schema({
   csrAccessRenewedAt: { type: Date },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
+  mfaEnabled: { type: Boolean, default: false },
+  mfaSecret: { type: String },
+  mfaBackupCodes: [{ type: String }],
+  preferredLanguage: { type: String, default: 'en' },
   purchasedModules: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
   quizScores: [{
     moduleId: { type: mongoose.Schema.Types.ObjectId, ref: 'Module' },

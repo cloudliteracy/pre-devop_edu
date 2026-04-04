@@ -1,0 +1,17 @@
+{
+  "home": "الرئيسية",
+  "modules": "الوحدات",
+  "about": "من نحن",
+  "contact": "اتصل بنا",
+  "privacy": "سياسة الخصوصية",
+  "chat": "دردشة المجتمع",
+  "polls": "استطلاعات الرأي",
+  "vouchers": "قسائم AWS",
+  "testimonials": "الشهادات",
+  "announcements": "الإعلانات",
+  "profile": "الملف الشخصي",
+  "admin": "لوحة الإدارة",
+  "aiAssistant": "مساعد الذكاء الاصطناعي",
+  "mfaSettings": "إعدادات MFA",
+  "partnerPackages": "باقات الشركاء"
+}
