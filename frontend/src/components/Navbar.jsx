@@ -219,7 +219,7 @@ const styles = {
     lineHeight: '1.2'
   },
   cloudText: {
-    fontSize: '28px',
+    fontSize: '22px',
     fontWeight: 'bold',
     background: 'linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%)',
     WebkitBackgroundClip: 'text',
@@ -229,7 +229,7 @@ const styles = {
     textShadow: '0 2px 10px rgba(255, 215, 0, 0.3)'
   },
   literacyText: {
-    fontSize: '28px',
+    fontSize: '22px',
     fontWeight: 'bold',
     color: '#fff',
     letterSpacing: '1px',
