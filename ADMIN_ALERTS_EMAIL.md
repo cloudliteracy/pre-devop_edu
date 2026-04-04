@@ -151,4 +151,4 @@ All automated email notifications are now complete! The platform has a comprehen
 - Learning progress milestones
 - Admin monitoring and alerts
 
-**Bravooooo! Good job!**
+**Good job!**
