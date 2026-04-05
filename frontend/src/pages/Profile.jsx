@@ -3,6 +3,7 @@ import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
 import { getProfilePhotoUrl } from '../utils/imageUtils';
+import './Profile.css';
 
 const Profile = () => {
   const { user, updateUser } = useContext(AuthContext);
@@ -50,10 +51,10 @@ const Profile = () => {
   }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <div style={styles.header}>
-          <div style={styles.imageContainer}>
+    <div className="profile-page" style={styles.container}>
+      <div className="profile-card" style={styles.card}>
+        <div className="profile-header" style={styles.header}>
+          <div className="image-container" style={styles.imageContainer}>
             <input 
               type="file" 
               accept="image/*" 
@@ -61,15 +62,16 @@ const Profile = () => {
               ref={fileInputRef} 
               onChange={handlePhotoUpload} 
             />
-            <div style={styles.imageWrapper} onClick={() => !uploading && fileInputRef.current.click()}>
+            <div className="image-wrapper" style={styles.imageWrapper} onClick={() => !uploading && fileInputRef.current.click()}>
               {user.profilePhoto ? (
                 <img 
+                  className="profile-image"
                   src={profilePhotoUrl} 
                   alt={`${user.name}'s profile`} 
                   style={{ ...styles.profileImage, opacity: uploading ? 0.5 : 1 }} 
                 />
               ) : (
-                <div style={{ ...styles.profilePlaceholder, opacity: uploading ? 0.5 : 1 }}>
+                <div className="profile-placeholder" style={{ ...styles.profilePlaceholder, opacity: uploading ? 0.5 : 1 }}>
                   {user.name.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -78,22 +80,22 @@ const Profile = () => {
               </div>
             </div>
           </div>
-          <h1 style={styles.name}>{user.name}</h1>
-          <p style={styles.role}>{user.role.toUpperCase()}</p>
+          <h1 className="profile-name" style={styles.name}>{user.name}</h1>
+          <p className="profile-role" style={styles.role}>{user.role.toUpperCase()}</p>
         </div>
         
-        <div style={styles.detailsSection}>
-          <div style={styles.detailRow}>
-            <span style={styles.label}>Email Address</span>
-            <span style={styles.value}>{user.email}</span>
+        <div className="details-section" style={styles.detailsSection}>
+          <div className="detail-row" style={styles.detailRow}>
+            <span className="label" style={styles.label}>Email Address</span>
+            <span className="value" style={styles.value}>{user.email}</span>
           </div>
-          <div style={styles.detailRow}>
-            <span style={styles.label}>Account Type</span>
-            <span style={styles.value}>{user.isCsrUser ? 'Corporate Social Responsibility (CSR)' : 'Standard User'}</span>
+          <div className="detail-row" style={styles.detailRow}>
+            <span className="label" style={styles.label}>Account Type</span>
+            <span className="value" style={styles.value}>{user.isCsrUser ? 'Corporate Social Responsibility (CSR)' : 'Standard User'}</span>
           </div>
-          <div style={styles.detailRow}>
-            <span style={styles.label}>Country</span>
-            <span style={styles.value}>{user.country || 'Not specified'}</span>
+          <div className="detail-row" style={styles.detailRow}>
+            <span className="label" style={styles.label}>Country</span>
+            <span className="value" style={styles.value}>{user.country || 'Not specified'}</span>
           </div>
         </div>
       </div>

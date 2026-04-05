@@ -4,15 +4,21 @@ import { AuthContext } from '../context/AuthContext';
 import LanguageSelector from './LanguageSelector';
 import { useTranslation } from 'react-i18next';
 import { getProfilePhotoUrl } from '../utils/imageUtils';
+import './Navbar.css';
 
 const Navbar = () => {
   const { user, logout, isAuthenticated } = useContext(AuthContext);
   const location = useLocation();
   const { t } = useTranslation();
   const [hoveredLink, setHoveredLink] = React.useState(null);
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const profilePhotoUrl = getProfilePhotoUrl(user?.profilePhoto);
 
+  const toggleMenu = () => setIsMenuOpen((prev) => !prev);
+  const closeMenu = () => setIsMenuOpen(false);
+
   const getLinkStyle = (linkName) => ({
+
     ...styles.link,
     color: hoveredLink === linkName ? '#fff' : '#FFD700',
     textShadow: hoveredLink === linkName ? '0 0 10px rgba(255, 215, 0, 0.8)' : 'none',
@@ -37,12 +43,22 @@ const Navbar = () => {
               <div style={styles.tagline}>Elevate Your DevOps Journey</div>
             </div>
           </Link>
+          <button
+            className="navbar-toggle"
+            onClick={toggleMenu}
+            aria-label="Toggle navigation menu"
+          >
+            <span className="navbar-toggle-bar" />
+            <span className="navbar-toggle-bar" />
+            <span className="navbar-toggle-bar" />
+          </button>
         </div>
-        <div style={styles.menu}>
+        <div className={`navbar-menu ${isMenuOpen ? 'open' : ''}`} style={styles.menu}>
           <LanguageSelector />
           <Link 
             to="/" 
             style={getLinkStyle('home')}
+            onClick={closeMenu}
             onMouseEnter={() => setHoveredLink('home')}
             onMouseLeave={() => setHoveredLink(null)}
           >
@@ -51,6 +67,7 @@ const Navbar = () => {
           <Link 
             to={location.pathname === '/modules' ? '/' : '/modules'} 
             style={getLinkStyle('modules')}
+            onClick={closeMenu}
             onMouseEnter={() => setHoveredLink('modules')}
             onMouseLeave={() => setHoveredLink(null)}
           >
@@ -59,6 +76,7 @@ const Navbar = () => {
           <Link 
             to={location.pathname === '/chat' ? '/' : '/chat'} 
             style={getLinkStyle('chat')}
+            onClick={closeMenu}
             onMouseEnter={() => setHoveredLink('chat')}
             onMouseLeave={() => setHoveredLink(null)}
           >
@@ -67,6 +85,7 @@ const Navbar = () => {
           <Link 
             to={location.pathname === '/polls' ? '/' : '/polls'}  
             style={getLinkStyle('polls')}
+            onClick={closeMenu}
             onMouseEnter={() => setHoveredLink('polls')}
             onMouseLeave={() => setHoveredLink(null)}
           >
@@ -76,6 +95,7 @@ const Navbar = () => {
             <Link 
               to={location.pathname === '/vouchers' ? '/' : '/vouchers'} 
               style={getLinkStyle('vouchers')}
+              onClick={closeMenu}
               onMouseEnter={() => setHoveredLink('vouchers')}
               onMouseLeave={() => setHoveredLink(null)}
             >
@@ -86,6 +106,7 @@ const Navbar = () => {
           <Link 
             to={location.pathname === '/about' ? '/' : '/about'} 
             style={getLinkStyle('about')}
+            onClick={closeMenu}
             onMouseEnter={() => setHoveredLink('about')}
             onMouseLeave={() => setHoveredLink(null)}
           >
@@ -95,6 +116,7 @@ const Navbar = () => {
           <Link 
             to={location.pathname === '/contact' ? '/' : '/contact'} 
             style={getLinkStyle('contact')}
+            onClick={closeMenu}
             onMouseEnter={() => setHoveredLink('contact')}
             onMouseLeave={() => setHoveredLink(null)}
           >
@@ -115,6 +137,8 @@ const Navbar = () => {
               <Link
                 to={location.pathname === '/profile' ? '/' : '/profile'}
                 style={styles.profileLink}
+                className="profile-link"
+                onClick={closeMenu}
                 title={user?.name || 'Profile'}
                 aria-label={`Profile menu for ${user?.name || 'user'}`}
               >
@@ -123,14 +147,15 @@ const Navbar = () => {
                     src={profilePhotoUrl} 
                     alt="Profile" 
                     style={styles.navProfileImage} 
+                    className="nav-profile-image"
                   />
                 ) : (
-                  <div style={styles.navProfilePlaceholder}>
+                  <div style={styles.navProfilePlaceholder} className="nav-profile-placeholder">
                     {user?.name?.charAt(0).toUpperCase()}
                   </div>
                 )}
               </Link>
-              <button onClick={logout} style={styles.logoutButton}>
+              <button onClick={() => { logout(); closeMenu(); }} style={styles.logoutButton}>
                 {t('auth:logout')}
               </button>
             </>
@@ -139,6 +164,7 @@ const Navbar = () => {
               <Link 
                 to={location.pathname === '/login' ? '/' : '/login'} 
                 style={getLinkStyle('login')}
+                onClick={closeMenu}
                 onMouseEnter={() => setHoveredLink('login')}
                 onMouseLeave={() => setHoveredLink(null)}
               >
@@ -147,6 +173,7 @@ const Navbar = () => {
               <Link 
                 to={location.pathname === '/register' ? '/' : '/register'} 
                 style={getLinkStyle('register')}
+                onClick={closeMenu}
                 onMouseEnter={() => setHoveredLink('register')}
                 onMouseLeave={() => setHoveredLink(null)}
               >
