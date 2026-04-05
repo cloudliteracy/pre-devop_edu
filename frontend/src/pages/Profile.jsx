@@ -2,12 +2,14 @@ import React, { useContext, useRef, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
+import { getProfilePhotoUrl } from '../utils/imageUtils';
 
 const Profile = () => {
   const { user, updateUser } = useContext(AuthContext);
   const navigate = useNavigate();
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef(null);
+  const profilePhotoUrl = getProfilePhotoUrl(user?.profilePhoto);
 
   const handlePhotoUpload = async (e) => {
     const file = e.target.files[0];
@@ -62,7 +64,7 @@ const Profile = () => {
             <div style={styles.imageWrapper} onClick={() => !uploading && fileInputRef.current.click()}>
               {user.profilePhoto ? (
                 <img 
-                  src={`http://localhost:5000${user.profilePhoto.startsWith('/') ? '' : '/'}${user.profilePhoto.replace(/\\/g, '/')}`} 
+                  src={profilePhotoUrl} 
                   alt={`${user.name}'s profile`} 
                   style={{ ...styles.profileImage, opacity: uploading ? 0.5 : 1 }} 
                 />

@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ErrorBoundary from './components/ErrorBoundary';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -39,7 +40,7 @@ function AppContent() {
 
   useEffect(() => {
     // Register PWA Service Worker
-    if (process.env.NODE_ENV === 'production') {
+    if (import.meta.env.PROD) {
       pwaService.register().then(() => {
         console.log('[App] PWA Service Worker registered');
       }).catch((error) => {
@@ -180,7 +181,9 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <AppContent />
+        <ErrorBoundary>
+          <AppContent />
+        </ErrorBoundary>
       </Router>
     </AuthProvider>
   );

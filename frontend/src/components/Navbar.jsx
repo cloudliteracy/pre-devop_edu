@@ -3,12 +3,14 @@ import { Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import LanguageSelector from './LanguageSelector';
 import { useTranslation } from 'react-i18next';
+import { getProfilePhotoUrl } from '../utils/imageUtils';
 
 const Navbar = () => {
   const { user, logout, isAuthenticated } = useContext(AuthContext);
   const location = useLocation();
   const { t } = useTranslation();
   const [hoveredLink, setHoveredLink] = React.useState(null);
+  const profilePhotoUrl = getProfilePhotoUrl(user?.profilePhoto);
 
   const getLinkStyle = (linkName) => ({
     ...styles.link,
@@ -110,10 +112,15 @@ const Navbar = () => {
                   {t('nav:admin')}
                 </Link>
               )}
-              <Link to={location.pathname === '/profile' ? '/' : '/profile'} style={styles.profileLink}>
+              <Link
+                to={location.pathname === '/profile' ? '/' : '/profile'}
+                style={styles.profileLink}
+                title={user?.name || 'Profile'}
+                aria-label={`Profile menu for ${user?.name || 'user'}`}
+              >
                 {user?.profilePhoto ? (
                   <img 
-                    src={`http://localhost:5000${user.profilePhoto.startsWith('/') ? '' : '/'}${user.profilePhoto.replace(/\\/g, '/')}`} 
+                    src={profilePhotoUrl} 
                     alt="Profile" 
                     style={styles.navProfileImage} 
                   />
@@ -122,7 +129,6 @@ const Navbar = () => {
                     {user?.name?.charAt(0).toUpperCase()}
                   </div>
                 )}
-                <span style={styles.userName}>{t('common:welcome')}, {user?.name}</span>
               </Link>
               <button onClick={logout} style={styles.logoutButton}>
                 {t('auth:logout')}

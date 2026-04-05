@@ -9,9 +9,21 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('token'));
 
   useEffect(() => {
-    if (token) {
-      const userData = JSON.parse(localStorage.getItem('user'));
+    if (!token) return;
+
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) {
+      setUser(null);
+      return;
+    }
+
+    try {
+      const userData = JSON.parse(storedUser);
       setUser(userData);
+    } catch (error) {
+      console.warn('Failed to parse stored user data:', error);
+      localStorage.removeItem('user');
+      setUser(null);
     }
   }, [token]);
 
