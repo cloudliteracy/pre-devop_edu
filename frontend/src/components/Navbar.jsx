@@ -33,8 +33,6 @@ const Navbar = () => {
             <div style={styles.cloudLiteracyLogo}>
               <div style={styles.cloudIconWrapper}>
                 <span style={styles.mainCloudIcon}>☁️</span>
-                <span style={styles.sparkle1}>✨</span>
-                <span style={styles.sparkle2}>✨</span>
               </div>
               <div style={styles.logoTextWrapper}>
                 <span style={styles.cloudText}>Cloud</span>
@@ -239,20 +237,6 @@ const styles = {
     fontSize: '42px',
     filter: 'drop-shadow(0 0 10px rgba(255, 215, 0, 0.6))',
     animation: 'pulse 2s ease-in-out infinite'
-  },
-  sparkle1: {
-    position: 'absolute',
-    top: '-5px',
-    right: '-5px',
-    fontSize: '14px',
-    animation: 'sparkle 1.5s ease-in-out infinite'
-  },
-  sparkle2: {
-    position: 'absolute',
-    bottom: '-5px',
-    left: '-5px',
-    fontSize: '12px',
-    animation: 'sparkle 1.5s ease-in-out infinite 0.75s'
   },
   logoTextWrapper: {
     display: 'flex',
