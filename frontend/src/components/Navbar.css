@@ -3,8 +3,16 @@
   border: none;
   background: transparent;
   cursor: pointer;
-  padding: 8px;
-  margin-left: 16px;
+  padding: 10px;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  line-height: 0;
 }
 
 .navbar-toggle-bar {
@@ -12,8 +20,21 @@
   width: 24px;
   height: 2px;
   background: #ffd700;
-  margin: 4px 0;
+  border-radius: 999px;
   transition: transform 0.2s ease, opacity 0.2s ease;
+  transform-origin: center;
+}
+
+.navbar-toggle.open .navbar-toggle-bar:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.navbar-toggle.open .navbar-toggle-bar:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar-toggle.open .navbar-toggle-bar:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 .navbar-menu {
@@ -79,6 +100,8 @@
 
   .navbar-toggle {
     display: inline-flex;
+    position: relative;
+    z-index: 1001;
   }
 
   .navbar-menu a,

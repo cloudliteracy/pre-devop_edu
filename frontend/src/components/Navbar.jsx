@@ -43,16 +43,18 @@ const Navbar = () => {
               <div style={styles.tagline}>Elevate Your DevOps Journey</div>
             </div>
           </Link>
-          <button
-            className="navbar-toggle"
-            onClick={toggleMenu}
-            aria-label="Toggle navigation menu"
-          >
-            <span className="navbar-toggle-bar" />
-            <span className="navbar-toggle-bar" />
-            <span className="navbar-toggle-bar" />
-          </button>
         </div>
+        <button
+          className={`navbar-toggle ${isMenuOpen ? 'open' : ''}`}
+          onClick={toggleMenu}
+          aria-label="Toggle navigation menu"
+          aria-expanded={isMenuOpen}
+          type="button"
+        >
+          <span className="navbar-toggle-bar" />
+          <span className="navbar-toggle-bar" />
+          <span className="navbar-toggle-bar" />
+        </button>
         <div className={`navbar-menu ${isMenuOpen ? 'open' : ''}`} style={styles.menu}>
           <LanguageSelector />
           <Link 
@@ -214,7 +216,9 @@ const styles = {
   },
   logoContainer: {
     display: 'flex',
-    alignItems: 'center'
+    alignItems: 'center',
+    flex: '1 1 auto',
+    minWidth: 0
   },
   logoIcon: {
     fontSize: '28px'
