@@ -52,3 +52,6 @@ git_manager.sh
 *.md
 !README.md
 backend/.env
+
+# local secrets
+my.env
