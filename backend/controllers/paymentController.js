@@ -551,12 +551,21 @@ async function handlePayPalPayment(description, amount, payment, isDonation) {
   return { orderId: order.data.id, url: approveLink.href };
 }
 
+// Prices are stored in USD. Mobile money in Cameroon charges XAF (whole units),
+// so convert using a configurable rate (USD_TO_XAF, default 600).
+function toMobileMoneyAmount(usdAmount, currency) {
+  if (currency !== 'XAF') return usdAmount;
+  const rate = parseFloat(process.env.USD_TO_XAF) || 600;
+  return Math.round(usdAmount * rate);
+}
+
 async function handleMTNMoMo(description, amount, payment, phoneNumber) {
   try {
+    const momoCurrency = process.env.MTN_MOMO_CURRENCY || 'EUR'; // EUR for sandbox, XAF for Cameroon production
     // Initiate MTN MoMo request-to-pay
     const result = await mtnMomoService.requestToPay({
-      amount: amount,
-      currency: process.env.MTN_MOMO_CURRENCY || 'EUR', // EUR for sandbox, XAF for Cameroon production
+      amount: toMobileMoneyAmount(amount, momoCurrency),
+      currency: momoCurrency,
       phoneNumber: phoneNumber,
       payerMessage: description,
       payeeNote: `CloudLiteracy - ${description}`,
@@ -607,9 +616,10 @@ async function handleMTNMoMo(description, amount, payment, phoneNumber) {
 async function handleOrangeMoney(description, amount, payment, phoneNumber) {
   try {
     // Initiate Orange Money payment
+    const orangeCurrency = process.env.ORANGE_MONEY_CURRENCY || 'XAF';
     const result = await orangeMoneyService.initiatePayment({
-      amount: amount,
-      currency: process.env.ORANGE_MONEY_CURRENCY || 'XAF',
+      amount: toMobileMoneyAmount(amount, orangeCurrency),
+      currency: orangeCurrency,
       phoneNumber: phoneNumber,
       description: description,
       reference: payment._id.toString()

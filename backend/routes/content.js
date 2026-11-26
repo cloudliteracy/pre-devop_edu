@@ -3,6 +3,7 @@ const router = express.Router();
 const contentController = require('../controllers/contentController');
 const auth = require('../middleware/auth');
 const contentUploadAuth = require('../middleware/contentUploadAuth');
+const verifyAccess = require('../middleware/verifyAccess');
 
 router.post('/:moduleId/video/upload-url', auth, contentUploadAuth, contentController.createVideoUploadUrl);
 router.post('/:moduleId/video/confirm', auth, contentUploadAuth, contentController.confirmVideoUpload);
@@ -38,6 +39,6 @@ router.post(
   contentController.replaceMarkdownPaths
 );
 
-router.get('/:moduleId', auth, contentController.getModuleContent);
+router.get('/:moduleId', auth, verifyAccess, contentController.getModuleContent);
 
 module.exports = router;
