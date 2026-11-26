@@ -127,7 +127,9 @@ class MTNMoMoService {
     try {
       // Validate credentials before proceeding
       this.validateCredentials();
-      
+
+      params = { ...params, phoneNumber: this.normalizePhoneNumber(params.phoneNumber) };
+
       // Validate input parameters
       this.validateRequestToPayParams(params);
 
@@ -154,20 +156,25 @@ class MTNMoMoService {
         payeeNote: params.payeeNote || 'CloudLiteracy module purchase'
       };
 
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'X-Reference-Id': referenceId,
+        'X-Target-Environment': this.environment,
+        'Ocp-Apim-Subscription-Key': this.subscriptionKey,
+        'Content-Type': 'application/json'
+      };
+      // The callback URL host must match the one registered for the API user,
+      // otherwise MTN rejects the request (INVALID_CALLBACK_URL_HOST).
+      // It is optional, so only send it outside the sandbox. Status is polled anyway.
+      if (this.callbackUrl && this.environment !== 'sandbox') {
+        headers['X-Callback-Url'] = this.callbackUrl;
+      }
+
       // Execute request-to-pay
       const response = await axios.post(
         `${this.baseUrl}/collection/v1_0/requesttopay`,
         payload,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'X-Reference-Id': referenceId,
-            'X-Target-Environment': this.environment,
-            'Ocp-Apim-Subscription-Key': this.subscriptionKey,
-            'Content-Type': 'application/json',
-            'X-Callback-Url': this.callbackUrl || ''
-          }
-        }
+        { headers }
       );
 
       const duration = Date.now() - startTime;
@@ -343,6 +350,18 @@ class MTNMoMoService {
   }
 
   /**
+   * Normalize user-entered phone numbers to MSISDN digits.
+   * Strips spaces, '+', dashes; converts '00237...' and local 9-digit
+   * Cameroon numbers (6XXXXXXXX) to 237XXXXXXXXX.
+   */
+  normalizePhoneNumber(phoneNumber) {
+    let digits = String(phoneNumber || '').replace(/\D/g, '');
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    if (/^6\d{8}$/.test(digits)) digits = '237' + digits;
+    return digits;
+  }
+
+  /**
    * Validate request-to-pay parameters
    * @param {Object} params Parameters to validate
    * @throws {Error} if validation fails
@@ -399,6 +418,11 @@ class MTNMoMoService {
       500: 'MTN MoMo service error. Please try again later.',
       503: 'MTN MoMo service temporarily unavailable.'
     };
+
+    // Local validation errors (no HTTP response) are safe and useful to show
+    if (!error.response && /^Invalid (amount|currency|phone)/.test(error.message)) {
+      return error.message;
+    }
 
     if (errorMessages[statusCode]) {
       return errorMessages[statusCode];

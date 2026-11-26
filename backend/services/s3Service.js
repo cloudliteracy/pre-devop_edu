@@ -82,6 +82,63 @@ class S3Service {
     }
   }
 
+  // ---------------------------------------------------------------------
+  // Course videos (separate private bucket, optional CloudFront delivery)
+  // ---------------------------------------------------------------------
+
+  get videoBucket() {
+    return process.env.AWS_VIDEO_BUCKET;
+  }
+
+  isVideoStorageConfigured() {
+    const id = process.env.AWS_ACCESS_KEY_ID;
+    return Boolean(
+      this.videoBucket &&
+      id && !id.startsWith('your') &&
+      process.env.AWS_SECRET_ACCESS_KEY && !process.env.AWS_SECRET_ACCESS_KEY.startsWith('your')
+    );
+  }
+
+  isCloudFrontConfigured() {
+    return Boolean(
+      process.env.CLOUDFRONT_DOMAIN &&
+      process.env.CLOUDFRONT_KEY_PAIR_ID &&
+      process.env.CLOUDFRONT_PRIVATE_KEY
+    );
+  }
+
+  /** Presigned PUT so the browser uploads straight to S3 (bypasses our server). */
+  async createVideoUploadUrl(key, contentType, expiresIn = 3600) {
+    const command = new PutObjectCommand({
+      Bucket: this.videoBucket,
+      Key: key,
+      ContentType: contentType
+    });
+    return getSignedUrl(this.s3Client, command, { expiresIn });
+  }
+
+  /**
+   * Time-limited playback URL. Uses a signed CloudFront URL when CloudFront is
+   * configured (cheaper egress, faster), otherwise a presigned S3 URL.
+   */
+  async getVideoPlaybackUrl(key, expiresIn = 6 * 3600) {
+    if (this.isCloudFrontConfigured()) {
+      const { getSignedUrl: cfSign } = require('@aws-sdk/cloudfront-signer');
+      return cfSign({
+        url: `https://${process.env.CLOUDFRONT_DOMAIN}/${key}`,
+        keyPairId: process.env.CLOUDFRONT_KEY_PAIR_ID,
+        privateKey: process.env.CLOUDFRONT_PRIVATE_KEY.replace(/\\n/g, '\n'),
+        dateLessThan: new Date(Date.now() + expiresIn * 1000).toISOString()
+      });
+    }
+    const command = new GetObjectCommand({ Bucket: this.videoBucket, Key: key });
+    return getSignedUrl(this.s3Client, command, { expiresIn });
+  }
+
+  async deleteVideo(key) {
+    await this.s3Client.send(new DeleteObjectCommand({ Bucket: this.videoBucket, Key: key }));
+  }
+
   async streamToString(stream) {
     return new Promise((resolve, reject) => {
       const chunks = [];

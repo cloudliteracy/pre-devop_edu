@@ -4,6 +4,9 @@ const contentController = require('../controllers/contentController');
 const auth = require('../middleware/auth');
 const contentUploadAuth = require('../middleware/contentUploadAuth');
 
+router.post('/:moduleId/video/upload-url', auth, contentUploadAuth, contentController.createVideoUploadUrl);
+router.post('/:moduleId/video/confirm', auth, contentUploadAuth, contentController.confirmVideoUpload);
+
 router.post(
   '/:moduleId/video',
   auth,

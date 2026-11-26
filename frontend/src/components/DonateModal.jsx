@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { paymentAPI } from '../services/api';
+import { paymentAPI, pollMomoPayment } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 
 const DonateModal = ({ isOpen, onClose }) => {
@@ -9,6 +9,7 @@ const DonateModal = ({ isOpen, onClose }) => {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
 
   const predefinedAmounts = [5, 10, 25, 50, 100];
 
@@ -49,6 +50,18 @@ const DonateModal = ({ isOpen, onClose }) => {
 
       if ((paymentMethod === 'stripe' || paymentMethod === 'paypal') && data.url) {
         window.location.href = data.url;
+      } else if (data.referenceId) {
+        setStatusMessage('Check your phone and approve the MTN MoMo payment...');
+        const result = await pollMomoPayment(data.referenceId);
+        setStatusMessage('');
+        if (result.status === 'SUCCESSFUL') {
+          alert('Thank you! Your donation was received.');
+          onClose();
+        } else if (result.status === 'FAILED') {
+          setError(`Donation failed${result.reason ? ` (${result.reason})` : ''}. Please try again.`);
+        } else {
+          setError(result.message);
+        }
       } else {
         alert('Donation initiated: ' + JSON.stringify(data));
         onClose();
@@ -75,6 +88,7 @@ const DonateModal = ({ isOpen, onClose }) => {
         </p>
 
         {error && <div style={styles.errorMessage}>{error}</div>}
+        {statusMessage && <div style={{ ...styles.errorMessage, color: '#FFD700', borderColor: '#FFD700' }}>{statusMessage}</div>}
 
         {/* Amount Selection */}
         <div style={styles.section}>

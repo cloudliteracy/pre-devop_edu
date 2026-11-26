@@ -2,6 +2,7 @@ const Module = require('../models/Module');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const s3Service = require('../services/s3Service');
 
 // Create upload directories
 const uploadDirs = {
@@ -86,6 +87,63 @@ exports.uploadVideo = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Failed to upload video', error: error.message });
+  }
+};
+
+// Step 1 of direct-to-S3 upload: issue a presigned PUT URL
+exports.createVideoUploadUrl = async (req, res) => {
+  try {
+    if (!s3Service.isVideoStorageConfigured()) {
+      return res.status(501).json({ message: 'S3 video storage is not configured', fallback: true });
+    }
+
+    const { moduleId } = req.params;
+    const { contentType, filename } = req.body;
+
+    if (!contentType || !contentType.startsWith('video/')) {
+      return res.status(400).json({ message: 'Only video files allowed' });
+    }
+    const module = await Module.findById(moduleId).select('_id');
+    if (!module) {
+      return res.status(404).json({ message: 'Module not found' });
+    }
+
+    const ext = path.extname(filename || '').toLowerCase().replace(/[^.a-z0-9]/g, '') || '.mp4';
+    const key = `videos/${moduleId}/${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+    const uploadUrl = await s3Service.createVideoUploadUrl(key, contentType);
+
+    res.json({ uploadUrl, key });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to create upload URL', error: error.message });
+  }
+};
+
+// Step 2: after the browser finished uploading, record the key on the module
+exports.confirmVideoUpload = async (req, res) => {
+  try {
+    const { moduleId } = req.params;
+    const { key } = req.body;
+
+    if (!key || !key.startsWith(`videos/${moduleId}/`)) {
+      return res.status(400).json({ message: 'Invalid video key' });
+    }
+    const module = await Module.findById(moduleId);
+    if (!module) {
+      return res.status(404).json({ message: 'Module not found' });
+    }
+
+    const previousKey = module.videoKey;
+    module.videoKey = key;
+    await module.save();
+
+    // Best-effort cleanup of the replaced video
+    if (previousKey && previousKey !== key) {
+      s3Service.deleteVideo(previousKey).catch(err => console.error('[S3] Old video cleanup failed:', err.message));
+    }
+
+    res.json({ message: 'Video uploaded successfully', videoKey: key });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to save video', error: error.message });
   }
 };
 
@@ -204,13 +262,20 @@ exports.getModuleContent = async (req, res) => {
     const { moduleId } = req.params;
     
     const module = await Module.findById(moduleId)
-      .select('title videoUrl markdownContent markdownImages quiz');
-    
+      .select('title videoUrl videoKey markdownContent markdownImages quiz');
+
     if (!module) {
       return res.status(404).json({ message: 'Module not found' });
     }
 
-    res.json(module);
+    const result = module.toObject();
+    if (result.videoKey && s3Service.isVideoStorageConfigured()) {
+      // Short-lived signed URL; the key itself is not exposed to the client
+      result.videoUrl = await s3Service.getVideoPlaybackUrl(result.videoKey);
+    }
+    delete result.videoKey;
+
+    res.json(result);
   } catch (error) {
     res.status(500).json({ message: 'Failed to fetch content', error: error.message });
   }

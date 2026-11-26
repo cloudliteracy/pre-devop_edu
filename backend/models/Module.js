@@ -7,6 +7,7 @@ const moduleSchema = new mongoose.Schema({
   currency: { type: String, default: 'USD' },
   order: { type: Number, required: true },
   videoUrl: { type: String },
+  videoKey: { type: String }, // S3 object key (takes precedence over legacy videoUrl)
   markdownContent: { type: String },
   markdownImages: [{
     filename: String,

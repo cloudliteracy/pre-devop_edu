@@ -26,6 +26,10 @@ class AIQRService {
     this.groqKey = process.env.GROQ_API_KEY;
     this.groqModel = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
     
+    // Anthropic config
+    this.anthropicKey = process.env.ANTHROPIC_API_KEY;
+    this.anthropicModel = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
+
     this.maxTokens = 1500;
     this.temperature = 0.7;
     
@@ -42,6 +46,12 @@ class AIQRService {
   
   getProviderConfig() {
     switch(this.provider) {
+      case 'anthropic':
+        return {
+          apiKey: this.anthropicKey,
+          model: this.anthropicModel,
+          apiUrl: 'https://api.anthropic.com/v1/messages'
+        };
       case 'grok':
         return {
           apiKey: this.grokKey,
@@ -61,6 +71,55 @@ class AIQRService {
           apiUrl: 'https://api.openai.com/v1/chat/completions'
         };
     }
+  }
+
+  /**
+   * Build the HTTP request (url, body, headers) for the active provider.
+   * Anthropic uses the Messages API; the others are OpenAI-compatible.
+   */
+  buildRequest(config, systemPrompt, history, userMessage, stream) {
+    if (this.provider === 'anthropic') {
+      let msgs = [
+        ...history.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content })),
+        { role: 'user', content: userMessage }
+      ];
+      // Conversation must start with a user turn
+      while (msgs.length > 1 && msgs[0].role !== 'user') msgs.shift();
+      return {
+        url: config.apiUrl,
+        body: {
+          model: config.model,
+          system: systemPrompt,
+          messages: msgs,
+          max_tokens: this.maxTokens,
+          temperature: this.temperature,
+          ...(stream ? { stream: true } : {})
+        },
+        headers: {
+          'x-api-key': config.apiKey,
+          'anthropic-version': '2023-06-01',
+          'Content-Type': 'application/json'
+        }
+      };
+    }
+    return {
+      url: config.apiUrl,
+      body: {
+        model: config.model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...history.map(m => ({ role: m.role, content: m.content })),
+          { role: 'user', content: userMessage }
+        ],
+        max_tokens: this.maxTokens,
+        temperature: this.temperature,
+        ...(stream ? { stream: true } : {})
+      },
+      headers: {
+        'Authorization': `Bearer ${config.apiKey}`,
+        'Content-Type': 'application/json'
+      }
+    };
   }
 
   /**
@@ -494,29 +553,16 @@ RULES:
 4. Be concise and accurate`;
 
       const recentHistory = conversationHistory.slice(-5);
-      const messages = [
-        { role: 'system', content: systemPrompt },
-        ...recentHistory.map(msg => ({ role: msg.role, content: msg.content })),
-        { role: 'user', content: userMessage }
-      ];
 
       this.lastRequestTime = now;
       const config = this.getProviderConfig();
+      const req = this.buildRequest(config, systemPrompt, recentHistory, userMessage, true);
 
       const response = await axios.post(
-        config.apiUrl,
+        req.url,
+        req.body,
         {
-          model: config.model,
-          messages: messages,
-          max_tokens: this.maxTokens,
-          temperature: this.temperature,
-          stream: true
-        },
-        {
-          headers: {
-            'Authorization': `Bearer ${config.apiKey}`,
-            'Content-Type': 'application/json'
-          },
+          headers: req.headers,
           responseType: 'stream',
           timeout: 60000
         }
@@ -537,7 +583,9 @@ RULES:
               
               try {
                 const parsed = JSON.parse(data);
-                const content = parsed.choices[0]?.delta?.content;
+                const content = this.provider === 'anthropic'
+                  ? (parsed.type === 'content_block_delta' ? parsed.delta?.text : null)
+                  : parsed.choices[0]?.delta?.content;
                 if (content) onChunk(content);
               } catch (e) {}
             }
@@ -628,51 +676,40 @@ When answering:
       // Limit conversation history to last 5 messages to save tokens
       const recentHistory = conversationHistory.slice(-5);
 
-      // Build messages array
-      const messages = [
-        { role: 'system', content: systemPrompt },
-        ...recentHistory.map(msg => ({
-          role: msg.role,
-          content: msg.content
-        })),
-        { role: 'user', content: userMessage }
-      ];
-
       this.lastRequestTime = now;
 
       const config = this.getProviderConfig();
+      const req = this.buildRequest(config, systemPrompt, recentHistory, userMessage, false);
       const response = await axios.post(
-        config.apiUrl,
+        req.url,
+        req.body,
         {
-          model: config.model,
-          messages: messages,
-          max_tokens: this.maxTokens,
-          temperature: this.temperature
-        },
-        {
-          headers: {
-            'Authorization': `Bearer ${config.apiKey}`,
-            'Content-Type': 'application/json'
-          },
+          headers: req.headers,
           timeout: 30000
         }
       );
 
-      const aiMessage = response.data.choices[0].message.content;
+      const isAnthropic = this.provider === 'anthropic';
+      const aiMessage = isAnthropic
+        ? response.data.content.filter(b => b.type === 'text').map(b => b.text).join('')
+        : response.data.choices[0].message.content;
+      const totalTokens = isAnthropic
+        ? (response.data.usage.input_tokens + response.data.usage.output_tokens)
+        : response.data.usage.total_tokens;
       const isOutOfScope = aiMessage.includes("Sorry buddy! I can't answer that question right now! It's out of my scope.");
 
       this.log('AI response generated', 'SUCCESS', {
         userMessage: userMessage.substring(0, 50) + '...',
         responseLength: aiMessage.length,
         isOutOfScope,
-        tokensUsed: response.data.usage.total_tokens
+        tokensUsed: totalTokens
       });
 
       return {
         success: true,
         message: aiMessage,
         isOutOfScope,
-        tokensUsed: response.data.usage.total_tokens
+        tokensUsed: totalTokens
       };
 
     } catch (error) {
@@ -681,12 +718,13 @@ When answering:
       });
 
       // Handle specific errors
+      const name = this.provider.charAt(0).toUpperCase() + this.provider.slice(1);
       if (error.response?.status === 401) {
-        throw new Error('Invalid OpenAI API key. Please check your configuration.');
+        throw new Error(`Invalid ${name} API key. Please check your configuration.`);
       } else if (error.response?.status === 429) {
-        throw new Error('OpenAI API rate limit exceeded. Please wait a few minutes and try again. Consider upgrading your OpenAI plan for higher limits.');
-      } else if (error.response?.status === 500) {
-        throw new Error('OpenAI service error. Please try again later.');
+        throw new Error(`${name} API rate limit exceeded. Please wait a few minutes and try again.`);
+      } else if (error.response?.status >= 500) {
+        throw new Error(`${name} service error. Please try again later.`);
       } else if (error.message.includes('wait')) {
         throw error; // Re-throw rate limiting message
       }

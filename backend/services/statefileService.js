@@ -76,7 +76,7 @@ class StatefileService {
           progress,
           aiChatConversations: aiConversations,
           aiKnowledgeDocuments: aiDocuments,
-          aiKnowledgeBaseState,
+          aiKnowledgeBaseState: aiKnowledgeState,
           announcements,
           comments,
           polls,

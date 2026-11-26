@@ -7,7 +7,34 @@ const getAuthHeader = () => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
-export const uploadVideo = async (moduleId, videoFile) => {
+export const uploadVideo = async (moduleId, videoFile, onProgress) => {
+  // Preferred path: upload directly to S3 with a presigned URL
+  try {
+    const { data } = await axios.post(
+      `${API_URL}/content/${moduleId}/video/upload-url`,
+      { contentType: videoFile.type, filename: videoFile.name },
+      { headers: getAuthHeader() }
+    );
+
+    // Plain axios (no auth header) - the presigned URL carries its own signature
+    await axios.put(data.uploadUrl, videoFile, {
+      headers: { 'Content-Type': videoFile.type },
+      onUploadProgress: (e) => {
+        if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100));
+      }
+    });
+
+    const confirm = await axios.post(
+      `${API_URL}/content/${moduleId}/video/confirm`,
+      { key: data.key },
+      { headers: getAuthHeader() }
+    );
+    return confirm.data;
+  } catch (err) {
+    // 501 = S3 not configured on the server -> use legacy local upload
+    if (err.response?.status !== 501) throw err;
+  }
+
   const formData = new FormData();
   formData.append('video', videoFile);
 

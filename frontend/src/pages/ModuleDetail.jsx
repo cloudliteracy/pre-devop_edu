@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { moduleAPI, paymentAPI } from '../services/api';
+import { moduleAPI, paymentAPI, pollMomoPayment } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import ProgressBar from '../components/ProgressBar';
 import ThreeStageLearn from '../components/ThreeStageLearn';
@@ -18,6 +18,7 @@ const ModuleDetail = () => {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
   const [progress, setProgress] = useState(null);
   const [totals, setTotals] = useState({ videos: 0, pdfs: 0, hasQuiz: false });
   const [isAdmin, setIsAdmin] = useState(false);
@@ -124,6 +125,19 @@ const ModuleDetail = () => {
       } else if (data.testUrl) {
         // Redirect to test completion page for mobile money
         window.location.href = data.testUrl;
+      } else if (data.referenceId) {
+        // Real MTN MoMo request: wait for the user to approve on their phone
+        setError('');
+        setStatusMessage('Check your phone and approve the MTN MoMo payment...');
+        const result = await pollMomoPayment(data.referenceId);
+        setStatusMessage('');
+        if (result.status === 'SUCCESSFUL') {
+          window.location.reload(); // module is now unlocked
+        } else if (result.status === 'FAILED') {
+          setError(`Payment failed${result.reason ? ` (${result.reason})` : ''}. Please try again.`);
+        } else {
+          setError(result.message);
+        }
       } else {
         alert('Payment initiated: ' + JSON.stringify(data));
       }
@@ -190,6 +204,7 @@ const ModuleDetail = () => {
             <p style={styles.paymentSubtitle}>Choose your preferred payment option to unlock this module</p>
 
             {error && <div style={styles.errorMessage}>{error}</div>}
+            {statusMessage && <div style={{ ...styles.errorMessage, color: '#FFD700', borderColor: '#FFD700' }}>{statusMessage}</div>}
 
             <div style={styles.paymentMethods}>
             {/* MTN Mobile Money */}

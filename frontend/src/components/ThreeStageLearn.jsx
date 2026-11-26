@@ -117,8 +117,11 @@ const ThreeStageLearn = ({ moduleId, progress, onProgressUpdate }) => {
           <div className="stage-content">
             {moduleContent?.videoUrl ? (
               <>
-                <video controls className="module-video" key={moduleContent.videoUrl}>
-                  <source src={`http://localhost:5000${moduleContent.videoUrl}`} type="video/mp4" />
+                <video controls preload="metadata" className="module-video" key={moduleContent.videoUrl}>
+                  <source
+                    src={/^https?:\/\//.test(moduleContent.videoUrl) ? moduleContent.videoUrl : `http://localhost:5000${moduleContent.videoUrl}`}
+                    type="video/mp4"
+                  />
                   Your browser does not support the video tag.
                 </video>
                 {!progress?.videoCompleted && (
