@@ -14,14 +14,20 @@
 ### Backend
 ```bash
 cd backend
-npm install
+npm install or npm start
 ```
 
 ### Frontend
 ```bash
 cd frontend
-npm install
+npm install or npm run dev
 ```
+## Restart backend incase of change
+```python
+npm start
+```
+
+
 
 ## Step 2: Setup MongoDB Atlas (Cloud - FREE)
 
@@ -238,6 +244,11 @@ Admin creation requires:
 
 ```bash
 node updateSuperAdmin.js
+```
+**Check super admin details**
+
+```python
+node checkSuperAdmin.js
 ```
 
 **What happens:**

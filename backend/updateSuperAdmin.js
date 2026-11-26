@@ -35,8 +35,8 @@ const updateSuperAdmin = async () => {
           process.exit(1);
         }
         
-        const salt = await bcrypt.genSalt(10);
-        admin.password = await bcrypt.hash(newPassword, salt);
+        // Plain text: the User model's pre-save hook hashes it
+        admin.password = newPassword;
       }
       
       admin.isSuperAdmin = true;
@@ -67,13 +67,10 @@ const updateSuperAdmin = async () => {
       const name = await question('Enter admin name (default: Super Admin): ');
       const adminName = name.trim() || 'Super Admin';
       
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash(adminPassword, salt);
-      
       const newAdmin = new User({
         name: adminName,
         email: adminEmail,
-        password: hashedPassword,
+        password: adminPassword, // hashed by the User model's pre-save hook
         role: 'admin',
         isSuperAdmin: true,
         canCreateSuperAdmins: true,
